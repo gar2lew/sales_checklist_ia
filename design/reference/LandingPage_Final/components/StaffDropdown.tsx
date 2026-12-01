@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, CheckIcon } from "./icons";
 
-const STAFF = ["Blake", "Joe", "Natalie", "Mike", "Josh", "Sam"];
+const STAFF = ["Blake", "Joe", "Natalie", "Mike", "Josh", "Sam", "Mitchell", "Coby"];
 
 const NAVY = "#0a1f3d";
 const GOLD = "#b8924a";
