@@ -1870,3 +1870,43 @@ html,body { background-color:#f3eee5; background-image:linear-gradient(180deg,#f
   .package-ready-files,.package-ready-actions { grid-template-columns:1fr; }
   .package-ready-files { gap:8px; margin:16px 0; }
 }
+
+/* Secure document recovery and account panels */
+.landing-field[hidden],
+.recovery-dialog[hidden] { display: none !important; }
+.recovery-pin-fields { margin-top: -4px; }
+.recovery-pin-fields > .landing-input,
+.recovery-pin-fields #landingPinConfirm { width: 100%; }
+#landingPin, #landingPinConfirm { letter-spacing: .35em; font-variant-numeric: tabular-nums; }
+.recovery-status { min-height: 1.2em; margin: 5px 0 0; color: var(--muted, #64748b); font-size: 13px; line-height: 1.45; }
+.recovery-status.is-error { color: #a33131; }
+.admin-login-trigger { display: block; margin: 10px auto; border: 0; background: transparent; color: #cbd5e1; text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 12px; cursor: pointer; }
+.admin-login-trigger:hover { color: #fff; }
+.recovery-dialog { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(4, 14, 30, .72); overflow-y: auto; }
+.recovery-dialog-open { overflow: hidden; }
+.recovery-dialog-card { position: relative; width: min(760px, 100%); max-height: min(88vh, 900px); overflow: auto; padding: 28px; border-radius: 18px; background: #fff; color: #172033; box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+.recovery-dialog-card h2 { margin: 0 42px 18px 0; color: #102544; }
+.recovery-dialog-card h3 { margin: 0 0 12px; color: #102544; font-size: 17px; }
+.recovery-close { position: absolute; top: 15px; right: 16px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f1f5f9; color: #334155; font-size: 28px; line-height: 1; cursor: pointer; }
+.recovery-form { display: grid; gap: 10px; }
+.recovery-form label { margin-top: 4px; font-weight: 600; }
+.recovery-form input, .recovery-inline-form input, #adminPackageSearch { min-width: 0; width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; }
+.recovery-form button { margin-top: 8px; }
+.recovery-admin-section { margin: 24px 0; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.recovery-inline-form { display: flex; gap: 8px; margin: 10px 0; }
+.recovery-list { display: grid; gap: 9px; margin-top: 12px; }
+.recovery-list-item, .recovery-package { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; }
+.recovery-list-item strong, .recovery-package strong { display: block; color: #102544; }
+.recovery-list-item small { display: block; margin-top: 4px; color: #64748b; }
+.recovery-package { display: block; }
+.recovery-package p { margin: 6px 0; color: #475569; font-size: 13px; }
+.recovery-package small { color: #64748b; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.recovery-small-button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+.recovery-empty { margin: 0; padding: 14px; color: #64748b; }
+@media (max-width: 600px) {
+  .recovery-dialog { padding: 10px; align-items: end; }
+  .recovery-dialog-card { max-height: 92vh; padding: 22px 16px; border-radius: 16px 16px 10px 10px; }
+  .recovery-inline-form { flex-direction: column; }
+  .recovery-list-item { align-items: flex-start; }
+}

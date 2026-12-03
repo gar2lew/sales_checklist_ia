@@ -2,6 +2,15 @@
 
 ## Current limitations
 
+### Secure document recovery
+
+- Generated appointment PDFs and ZIP packages are stored in private cloud storage for 30 days and emailed to configured recipients when the app is connected and Gmail authorization is valid. Recipient mailbox copies are outside the app's deletion window.
+- Unfinished drafts and source photos stay on the device and are not recoverable across devices. Only completed generated packages are backed up.
+- Automatic Gmail attachments are limited to a combined 18 MiB raw file size. Larger packages are still stored for recovery but require manual download and delivery.
+- Staff access currently uses a selected name and four digit PIN. This is intended for work devices and relies on server lockouts; it is not identity proof suitable for public or personal-device use.
+- Gmail authorization needs the Google OAuth consent screen configured for ongoing access. OAuth testing mode may require reconnecting after seven days.
+- Cloud recovery requires configured Vercel Blob, Neon Postgres, server secrets, and an online connection. A local/offline copy cannot sync or retrieve packages.
+
 ### PDF output limitations
 
 - **Text is not selectable.** All PDF pages are rendered as JPEG images embedded in a PDF container. There is no text layer, so users cannot search, copy, or select text in the generated PDF.

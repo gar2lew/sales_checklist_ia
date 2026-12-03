@@ -58,7 +58,7 @@
               </div>
             </div>
           </div>
-          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.1</div>
+          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.34</div>
         </section>
 
         <section class="landing-right" aria-labelledby="landingFormTitle">
@@ -85,6 +85,12 @@
                   <span>No staff members are configured on this device.</span>
                   <button type="button" class="btn secondary" id="configureStaffFromLanding" aria-controls="settingsOverlay">Open Global Settings</button>
                 </div>
+              </div>
+              <div class="landing-field recovery-pin-fields" id="landingPinFields" hidden>
+                <label for="landingPin" id="landingPinLabel">Four digit PIN <span class="required">*</span></label>
+                <input type="password" id="landingPin" class="landing-input" inputmode="numeric" autocomplete="current-password" maxlength="4" pattern="[0-9]{4}" aria-describedby="landingAuthStatus">
+                <div id="landingPinConfirmField" hidden><label for="landingPinConfirm">Confirm your four digit PIN <span class="required">*</span></label><input type="password" id="landingPinConfirm" class="landing-input" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}"></div>
+                <p class="recovery-status" id="landingAuthStatus" role="status" aria-live="polite"></p>
               </div>
               <div class="landing-field">
                 <label>Appointment Type</label>
@@ -127,8 +133,9 @@
               <p>You'll be guided through the appointment process step-by-step and able to generate all required documents at the end.</p>
             </div>
             <div class="landing-footer">
-              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.1</span></p>
+              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.34</span></p>
               <p class="landing-footer-copyright">&copy; 2025 Amplify Solutions Group. All rights reserved.</p>
+              <button type="button" class="admin-login-trigger" id="adminLoginTrigger">Admin login</button>
             </div>
           </div>
         </section>
@@ -155,6 +162,7 @@
           <div class="actionGroup actionGroup-appointment">
             <button class="btn toolbar-btn" id="saveDraft" title="Save Draft">💾 Save Draft</button>
             <button class="btn toolbar-btn" id="loadDraft" title="Load Draft">↩ Load Draft</button>
+            <button class="btn toolbar-btn" id="recoveryTop" title="Recover stored appointment documents">Recover documents</button>
             <span class="save-status" id="saveStatus" role="status" aria-live="polite"></span>
           </div>
 
@@ -934,8 +942,9 @@
             <label class="check"><input id="item2" type="checkbox"><span>Email addresses have been verified and double-checked</span></label>
             <label class="check"><input id="item3" type="checkbox"><span>IA form details are completed and the correct Perth/Brisbane template is selected, if required</span></label>
             <label class="check"><input id="item4" type="checkbox"><span>Clear photos of all client ID documents have been taken</span></label>
+            <label class="check"><input id="item5" type="checkbox"><span>Send the completed documents and ZIP folder to Indya at receptionwa@amplifysolutionsgroup.com.au</span></label>
           </div>
-          <p class="legal" style="margin-top:20px">Privacy note: this file does not upload client details or images anywhere. The PDF is generated on the staff member's device. Store and send the PDF according to your company's client data and ID-document handling policy. | <span data-app-version-label>Version 1.6.2</span></p>
+          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days and emailed to configured recipients. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.34</span></p>
         </section>
       </main>
 
@@ -973,7 +982,7 @@
             <div class="summarySection">
               <h4>Checklists & Verification</h4>
               <div class="summaryRow"><strong>ID Uploads:</strong> <span id="sumIDCount">0 of 4 uploaded</span></div>
-              <div class="summaryRow"><strong>PWA Checklist:</strong> <span id="sumChecklistCount">0 of 4 checked</span></div>
+              <div class="summaryRow"><strong>PWA Checklist:</strong> <span id="sumChecklistCount">0 of 5 checked</span></div>
             </div>
 
             <div class="summarySection">
@@ -1200,9 +1209,27 @@
   </div>
   <div class="toast" id="toast"></div>
 
+  <section class="recovery-dialog" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle" hidden>
+    <div class="recovery-dialog-card"><button type="button" class="recovery-close" id="adminClose" aria-label="Close admin panel">×</button><h2 id="adminPanelTitle">Admin access</h2>
+      <form id="adminLoginForm" class="recovery-form"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" value="gar2lew@gmail.com" readonly><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn dark" type="submit">Sign in as Admin</button><p class="recovery-status" id="adminLoginStatus" role="status" aria-live="polite"></p></form>
+      <div id="adminDashboard" hidden><p class="recovery-status" id="adminStatus" role="status" aria-live="polite"></p>
+        <section class="recovery-admin-section"><h3>Gmail sending</h3><p id="gmailConnectionStatus">Checking connection…</p><button type="button" class="btn" id="gmailConnectButton">Connect repamplify@gmail.com</button></section>
+        <section class="recovery-admin-section"><h3>Staff accounts</h3><div class="recovery-inline-form"><input id="newStaffName" type="text" maxlength="120" placeholder="Add staff name"><button type="button" class="btn" id="addStaffAccount">Add</button></div><button type="button" class="btn" id="importStaffAccounts">Import names from this device</button><div id="adminStaffList" class="recovery-list"></div></section>
+        <section class="recovery-admin-section"><h3>Email recipients</h3><div class="recovery-inline-form"><input id="newRecipientEmail" type="email" placeholder="name@example.com"><button type="button" class="btn" id="addRecipient">Add recipient</button></div><div id="adminRecipientList" class="recovery-list"></div></section>
+        <section class="recovery-admin-section"><h3>Stored document packages</h3><input id="adminPackageSearch" type="search" placeholder="Search staff, client, or property"><div id="adminPackageList" class="recovery-list"></div></section><button type="button" class="btn" id="adminLogout">Sign out</button>
+      </div>
+    </div>
+  </section>
+  <section class="recovery-dialog" id="recoveryPanel" role="dialog" aria-modal="true" aria-labelledby="recoveryPanelTitle" hidden>
+    <div class="recovery-dialog-card"><button type="button" class="recovery-close" id="recoveryClose" aria-label="Close document recovery">×</button><h2 id="recoveryPanelTitle">Recover documents</h2><p class="recovery-status" id="recoveryStatus" role="status" aria-live="polite"></p><div id="staffPackageList" class="recovery-list"></div>
+      <form id="staffPinChangeForm" class="recovery-form recovery-pin-change"><h3>Change your PIN</h3><label for="currentStaffPin">Current PIN</label><input id="currentStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" required><label for="newStaffPin">New four digit PIN</label><input id="newStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><label for="confirmStaffPin">Confirm new PIN</label><input id="confirmStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><button type="submit" class="btn">Change PIN</button><p class="recovery-status" id="staffPinChangeStatus" role="status" aria-live="polite"></p></form><button type="button" class="btn" id="staffLogout">Sign out</button>
+    </div>
+  </section>
+
 <script src="js/db.js"></script>
   <script src="lib/pdf-lib.min.js"></script>
   <script src="js/app.js"></script>
+  <script src="/js/recovery.bundle.js"></script>
 
 <script>
   // PWA offline support. The service worker caches this app so staff can open it without internet after their first online visit.

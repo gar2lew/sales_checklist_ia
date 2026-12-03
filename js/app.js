@@ -6,7 +6,7 @@
 
 'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '2.7.0-alpha.1';
+  const APP_VERSION = '2.7.0-alpha.34';
   function deepFreeze(value){
     if(!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
     Object.getOwnPropertyNames(value).forEach(function(key){ deepFreeze(value[key]); });
@@ -45,8 +45,8 @@
       options: ['B.O.S.S Conveyancing', 'Natalie to Confirm']
     },
     share: {
-      to: 'Natalie@sjssolutionscorp.com.au',
-      fallbackCc: 'Garry@sjssolutionscorp.com.au'
+      to: 'receptionwa@amplifysolutionsgroup.com.au',
+      fallbackCc: ''
     },
     appointments: {
       defaults: {
@@ -107,7 +107,7 @@
     'includeEOI','eoiTemplate','showEoiOverrides','eoiClient1Name','eoiClient1Mobile','eoiClient1Email','eoiClient1Address','eoiClient2Name','eoiClient2Mobile','eoiClient2Email','eoiClient2Address',
     'eoiCommonShares','eoiSaleType','eoiSaleAddress','eoiPriceLand','eoiPriceHouse','eoiPriceTotal','client1FinancePercentage','client2FinancePercentage','eoiFinancePercent','eoiNextAppointment','eoiNextApptDate','eoiNextApptTime','eoiIdAttached','eoiBranch','eoiDate','eoiStaffMember','eoiComments',
     'laVidaFinanceBrokerChoice','laVidaFinanceBrokerName','laVidaFinanceBrokerEmail','laVidaFinanceBrokerPhone','laVidaConveyancerChoice','laVidaConveyancerName','laVidaConveyancerEmail','laVidaConveyancerPhone',
-    'notes','includeFullPhotos','compressPhotos','additionalDocsCount','item1','item2','item3','item4','firstConsultGoalType','firstConsultAnnualIncome','firstConsultExistingMortgage','firstConsultSavings','firstConsultSuper','firstConsultInvestmentProperties','firstConsultBorrowingCapacity','firstConsultNotes','clientReviewStrategy','clientReviewBuilder','clientReviewDeveloper','clientReviewBroker','clientReviewConveyancer','clientReviewProperty','clientReviewTimeline','clientReviewNextActions','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomFirstConsultTemplate','fcPreferredSuburbs','fcMinBudget','fcMaxBudget','fcAdditionalNotes','crInspections','crNextAppointmentDate','crScheduleNotes',
+    'notes','includeFullPhotos','compressPhotos','additionalDocsCount','item1','item2','item3','item4','item5','firstConsultGoalType','firstConsultAnnualIncome','firstConsultExistingMortgage','firstConsultSavings','firstConsultSuper','firstConsultInvestmentProperties','firstConsultBorrowingCapacity','firstConsultNotes','clientReviewStrategy','clientReviewBuilder','clientReviewDeveloper','clientReviewBroker','clientReviewConveyancer','clientReviewProperty','clientReviewTimeline','clientReviewNextActions','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomFirstConsultTemplate','fcPreferredSuburbs','fcMinBudget','fcMaxBudget','fcAdditionalNotes','crInspections','crNextAppointmentDate','crScheduleNotes',
     'includeWaiver','zoomIncludeWaiver','waiverClient1Name','waiverClient2Name','waiverClient1Date','waiverClient2Date','includeSignatureTimestamp'
   ];
   const dateFieldIds = ['date','eoiDate','iaDate','waiverClient1Date','waiverClient2Date'];
@@ -208,6 +208,8 @@
   let lastZipBlob = null;         // Blob — cached ZIP
   let lastZipName = '';           // string — cached ZIP filename
   let lastAppointmentPackage = null;
+  let lastCloudPackageId = '';
+  let lastCloudEmailStatus = '';
   let documentRevision = 0;
   let lastPdfRevision = -1;
   let lastPdfGeneratedAt = null;
@@ -477,10 +479,10 @@
     if(!control) return;
     const currentLandingVal = ($('landingStaff') && $('landingStaff').value) || '';
     const staffOptions = staffOptionsForSelection(currentLandingVal);
-    const options = staffOptions.map(option => '<option value="'+htmlEscape(option.name)+'">'+htmlEscape(option.name)+'</option>').join('');
+    const options = staffOptions.map(option => '<option value="'+htmlEscape(option.id)+'">'+htmlEscape(option.name)+'</option>').join('');
     const disabled = staffOptions.length ? '' : ' disabled';
     control.innerHTML = '<span class="landing-input-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><select id="landingStaff" aria-label="Your Name"'+disabled+'><option value="" disabled selected>Choose your name</option>'+options+'</select>';
-    if(currentLandingVal && staffRecordForValue(currentLandingVal)) $('landingStaff').value = staffRecordForValue(currentLandingVal).name;
+    if(currentLandingVal && staffRecordForValue(currentLandingVal)) $('landingStaff').value = staffRecordForValue(currentLandingVal).id;
     $('landingStaff').addEventListener('input', updateLandingContinue);
     $('landingStaff').addEventListener('change', updateLandingContinue);
     const guidance = $('landingStaffConfiguration');
@@ -510,7 +512,7 @@
     var lastStaff = localStorage.getItem('salesAppointmentLastStaff');
     var record = staffRecordForValue(lastStaff);
     if(record && record.active && $('landingStaff')){
-      $('landingStaff').value = record.name;
+      $('landingStaff').value = record.id;
       var evt = new Event('input', {bubbles:true});
       $('landingStaff').dispatchEvent(evt);
     }
@@ -681,7 +683,9 @@
     if(zipRow) zipRow.classList.toggle('hidden', isWaiver);
   }
   function enterAppointment(){
-    var staff = ($('landingStaff').value || '').trim();
+    var selectedStaffValue = ($('landingStaff').value || '').trim();
+    var staffRecord = staffRecordForValue(selectedStaffValue);
+    var staff = staffRecord ? staffRecord.name : selectedStaffValue;
     if(!staff) return;
     var activeBtn = document.querySelector('.mode-card.active');
     var selectedMode = activeBtn ? activeBtn.dataset.mode : 'inPerson';
@@ -2208,6 +2212,8 @@
     lastZipBlob=null;
     lastZipName='';
     lastAppointmentPackage=null;
+    lastCloudPackageId='';
+    lastCloudEmailStatus='';
     previewPageIndex=0;
     updateActionButtons();
     updateSectionProgress();
@@ -3199,8 +3205,8 @@
     const checkedCount = [1, 2, 3, 4].filter(i => $(`item${i}`) && $(`item${i}`).checked).length;
     const sumChecklistCount = $('sumChecklistCount');
     if (sumChecklistCount) {
-      sumChecklistCount.textContent = `${checkedCount} of 4 checked`;
-      sumChecklistCount.style.color = checkedCount === 4 ? 'var(--success)' : 'var(--navy)';
+      sumChecklistCount.textContent = `${checkedCount} of 5 checked`;
+      sumChecklistCount.style.color = checkedCount === 5 ? 'var(--success)' : 'var(--navy)';
     }
 
     // Signatures
@@ -6093,8 +6099,24 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       await refreshPreview();
       if(!await isValidAppointmentPackage(appointmentPackage)) throw new Error('Appointment package validation failed.');
       renderPackageReady('ready');
-      status(appointmentMode === 'waiverOnly' ? 'Waiver & Disclosure PDF ready.' : 'Appointment package ready.');
-      toast(appointmentMode === 'waiverOnly' ? 'Waiver & Disclosure PDF ready.' : 'Appointment package ready.');
+      let deliveryMessage = appointmentMode === 'waiverOnly' ? 'Waiver & Disclosure PDF ready.' : 'Appointment package ready.';
+      if(window.DocumentRecovery){
+        let delivery;
+        if(lastCloudPackageId){
+          delivery = lastCloudEmailStatus === 'sent' ? {stored:true,status:'sent'} : await window.DocumentRecovery.retryEmail(lastCloudPackageId,false);
+          delivery.packageId = lastCloudPackageId; delivery.stored = true;
+        } else {
+          const clientNames = [fieldText('clientName'),fieldText('client2Name')].filter(Boolean).join(' & ') || fieldText('waiverClient1Name') || 'Client';
+          const property = fieldText('propertySaleAddress') || fieldText('clientReviewProperty') || '';
+          const date = fieldText('date') || fieldText('waiverClient1Date') || '';
+          delivery = await window.DocumentRecovery.uploadAndSend({pdf:appointmentPackage.combinedPdfBlob,pdfName:appointmentPackage.filenames.combinedPdf,zip:appointmentPackage.zipBlob,zipName:appointmentPackage.filenames.zip,clientName:clientNames,property,date});
+        }
+        if(delivery.packageId) lastCloudPackageId = delivery.packageId;
+        lastCloudEmailStatus = delivery.status || '';
+        deliveryMessage = delivery.stored ? (delivery.status === 'sent' ? 'PDF and ZIP stored; email sent to Indya.' : 'PDF and ZIP stored; email not sent ('+(delivery.reason || delivery.status || 'retry available')+').') : 'Package generated on this device, but was not backed up or emailed. Check your connection and retry.';
+        status(deliveryMessage);
+      } else { deliveryMessage += ' Cloud recovery is unavailable; files remain on this device.'; status(deliveryMessage); }
+      toast(deliveryMessage);
     }catch(err){ if(!err || !err.isValidation) console.error(err); toast(err && err.isValidation && err.message ? err.message : 'Could not generate PDF. Try removing very large photos or enabling compression.'); status(err && err.isValidation ? 'Please fix the highlighted fields.' : 'This document is not available on the device yet. Connect to the internet, reopen the app and try again.'); }
     finally{
       packageGenerationInProgress=false;
@@ -6356,7 +6378,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     const nextAppointmentBlock = nextAppointment ? `\n\nNext Appointment:\n${nextAppointment}` : '';
     const subject = `Sales Appointment Documents | ${clientNames} | ${date}`;
     const waiverLine = waiverIncluded() ? '\n\nWaiver & Disclosure: Included' : '';
-    const body = `Hi Natalie,\n\nPlease find the completed sales appointment documents for the following appointment.\n\nClients:\n${clientNames}\n\nProperty:\n${property}\n\nAppointment Date:\n${date}\n\nContract Due Date:\n${contractDueDate.value}${nextAppointmentBlock}${waiverLine}\n\nKind regards,\n\n${staffName}`;
+    const body = `Hi Indya,\n\nPlease find the completed sales appointment documents for the following appointment.\n\nClients:\n${clientNames}\n\nProperty:\n${property}\n\nAppointment Date:\n${date}\n\nContract Due Date:\n${contractDueDate.value}${nextAppointmentBlock}${waiverLine}\n\nKind regards,\n\n${staffName}`;
     const fallbackBody = body;
     const fileName = lastPdfName || pdfFileName();
     const cc = resolveShareCc(staffName);
@@ -6893,6 +6915,20 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   }
 
   // =========================================================================
+  const initialLocalStaffNames = [...new Set(adminSettings.staff.options.map(option => option.name).filter(Boolean))];
+  window.AppStaffConfig = {
+    getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(Boolean))],
+    applyCentralStaff: accounts => {
+      const selectedName = staffRecordForValue($('landingStaff')?.value)?.name || '';
+      adminSettings.staff.mode = 'select';
+      adminSettings.staff.options = (accounts || []).map(person => ({id:person.id,name:person.displayName,email:'',office:'Both',role:'',active:true}));
+      saveAdminSettings();
+      renderAdminSettings();
+      renderConfigurableFields();
+      const selected = adminSettings.staff.options.find(person => person.name === selectedName);
+      if(selected && $('landingStaff')) { $('landingStaff').value=selected.id; $('landingStaff').dispatchEvent(new Event('change',{bubbles:true})); }
+    }
+  };
   // SECTION Q: EVENT WIRING & INITIALIZATION
   // =========================================================================
   $('generateTop').addEventListener('click',generatePdfOnly);
@@ -6948,7 +6984,11 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     });
   }
   /* Landing screen event wiring */
-  $('landingContinue').addEventListener('click', enterAppointment);
+  $('landingContinue').addEventListener('click', async function(event){
+    event.preventDefault();
+    if(!window.DocumentRecovery || !(await window.DocumentRecovery.authenticateSelectedStaff())) return;
+    enterAppointment();
+  });
   if($('backToStart')) $('backToStart').addEventListener('click', backToStart);
   if($('startFreshAppointment')) $('startFreshAppointment').addEventListener('click', startFreshAppointment);
 if($('resumeDraftBtn')) $('resumeDraftBtn').addEventListener('click', resumeDraft);

@@ -2,7 +2,7 @@
   Sales Appointment Capture - Offline Service Worker
   Bump CACHE_VERSION whenever you want to force devices to download a fresh copy.
 */
-const CACHE_VERSION = 'v2.7.0-alpha.33';
+const CACHE_VERSION = 'v2.7.0-alpha.34';
 const CACHE_NAME = `sales-capture-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -12,6 +12,7 @@ const APP_SHELL = [
   '/css/app.css',
   '/js/db.js',
   '/js/app.js',
+  '/js/recovery.bundle.js',
   '/lib/pdf-lib.min.js',
   '/lavida-template-page-1.jpg',
   '/lavida-template-page-2.jpg',
@@ -67,6 +68,9 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
+
+  // Keep authenticated responses and document metadata out of the offline cache.
+  if (new URL(request.url).pathname.startsWith('/api/')) return;
 
   // Only handle GET requests.
   if (request.method !== 'GET') return;

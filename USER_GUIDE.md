@@ -1,12 +1,12 @@
 # Client Appointment Checklist — User Guide
 
-**Version 1.6.2**
+**Version 2.7.0-alpha.34**
 
 ---
 
 ## 1. Overview
 
-Client Appointment Checklist is an offline-capable Progressive Web App (PWA) for capturing client appointments in the field. It runs entirely on your device — no data is uploaded to any server.
+Client Appointment Checklist is an offline-capable Progressive Web App (PWA) for capturing client appointments in the field. Appointment drafts and source photos remain on the device. Completed document packages can be uploaded to private company storage and emailed to configured recipients.
 
 **What it does:**
 
@@ -17,7 +17,7 @@ Client Appointment Checklist is an offline-capable Progressive Web App (PWA) for
 - Generate a compiled PDF of the entire appointment, plus a ZIP of separated documents for filing
 - Share the PDF and ZIP via email or your device's share sheet
 
-**Key fact:** Everything stays on your device. PDFs are built in your browser. No cloud uploads, no server storage.
+**Privacy:** Drafts and source photos stay on the device. After you generate the appointment package, its compiled PDF and ZIP are uploaded to private company storage for 30 days and emailed to configured recipients. Email recipients may retain their copies beyond that period.
 
 ---
 
@@ -238,7 +238,11 @@ When you tap **Share PDF**:
 1. If your device supports file sharing, both the compiled PDF and the ZIP of separated documents are attached to the share sheet. You can send them via Mail, Messages, AirDrop, or any other app.
 2. If file sharing is not supported (e.g., Firefox on desktop, or HTTP connections), the app downloads both files and opens a pre-filled email draft addressed to the configured recipients with the subject and body already filled in. **Attach the downloaded files manually before sending.**
 
-The email is pre-addressed to the team's processing inbox. The subject and body include the client names, property address, date, and staff member name.
+The email is pre-addressed to the configured recipients. The default recipient is Indya at receptionwa@amplifysolutionsgroup.com.au. The subject and body include the client names, property address, date, and staff member name.
+
+### Automatic Storage and Email
+
+When you choose **Generate Appointment Package**, the app uploads the compiled PDF and ZIP to private company storage and attempts to email them automatically. Use **Recover documents** to find and download stored packages or retry a failed email. Automatic email supports packages up to 18 MiB combined; larger packages remain stored for download. Sign-in, upload, email, and recovery require an internet connection.
 
 ### Web Share Compatibility
 

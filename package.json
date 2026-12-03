@@ -15,7 +15,8 @@
     "docs:user-guide:clean": "node scripts/docs-user-guide.mjs clean",
     "docs:screenshots": "npm run docs:user-guide:capture",
     "docs:validate": "npm run docs:user-guide:validate",
-    "docs:clean": "npm run docs:user-guide:clean"
+    "docs:clean": "npm run docs:user-guide:clean",
+    "build": "esbuild js/recovery.js --bundle --platform=browser --format=iife --outfile=js/recovery.bundle.js"
   },
   "repository": {
     "type": "git",
@@ -30,11 +31,15 @@
   },
   "homepage": "https://github.com/gar2lew/sales_checklist_ia#readme",
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
+    "google-auth-library": "^10.9.1",
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.61.1"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "pdf-parse": "^2.4.5",
     "vitest": "^4.1.11"
   }
