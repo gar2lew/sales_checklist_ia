@@ -136,7 +136,7 @@ async function clearFailures(keys) {
 }
 
 function safePasswordEqual(given, expected) {
-  if (typeof expected !== 'string' || expected.length < 16) return false;
+  if (typeof expected !== 'string' || expected.length < 12) return false;
   const a = createHash('sha256').update(String(given)).digest();
   const b = createHash('sha256').update(expected).digest();
   return timingSafeEqual(a, b);

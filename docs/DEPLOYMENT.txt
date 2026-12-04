@@ -11,7 +11,7 @@ Provisioning and migration
 4. Configure these server-only Vercel environment variables in Preview:
    - DATABASE_URL
    - SESSION_SECRET (high entropy random value)
-   - ADMIN_PASSWORD (strong password for Garry's Admin login)
+   - ADMIN_PASSWORD (at least 12 characters for Garry's Admin login)
    - ADMIN_EMAIL (optional; defaults to gar2lew@gmail.com)
    - APP_ORIGIN (exact HTTPS origin of this app, with no trailing slash)
    - CRON_SECRET (high entropy random value used to protect scheduled cleanup)
