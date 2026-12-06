@@ -135,8 +135,8 @@ async function clearFailures(keys) {
   await db.query('DELETE FROM login_throttles WHERE throttle_key = ANY($1::bytea[])', [keys]);
 }
 
-function safePasswordEqual(given, expected) {
-  if (typeof expected !== 'string' || expected.length < 12) return false;
+function safePinEqual(given, expected) {
+  if (typeof expected !== 'string' || !/^\d{6}$/.test(expected) || !/^\d{6}$/.test(String(given))) return false;
   const a = createHash('sha256').update(String(given)).digest();
   const b = createHash('sha256').update(expected).digest();
   return timingSafeEqual(a, b);
@@ -154,5 +154,5 @@ module.exports = {
   sessionTokenHash,
   createSession, session, requireStaff, requireAdmin, logout,
   pinVerifier, verifyPin, locked, failedAttempt, clearFailures,
-  safePasswordEqual, audit
+  safePinEqual, audit
 };

@@ -8,15 +8,17 @@ module.exports = handler(async (req, res) => {
   const input = await body(req, 4096);
   const email = String(input.email || '').trim().toLowerCase();
   const adminEmail = String(process.env.ADMIN_EMAIL || 'gar2lew@gmail.com').toLowerCase();
-  const password = String(input.password || '');
+  const pin = String(input.password || '');
   const ip = auth.clientIp(req);
   const key = auth.throttleKey('admin', adminEmail, ip);
-  if (await auth.locked(key)) throw auth.error('RATE_LIMITED', 429);
-  if (email !== adminEmail || !auth.safePasswordEqual(password, process.env.ADMIN_PASSWORD)) {
+  const accountKey = auth.throttleKey('admin', adminEmail, 'all-devices');
+  if (await auth.locked(key) || await auth.locked(accountKey)) throw auth.error('RATE_LIMITED', 429);
+  if (email !== adminEmail || !auth.safePinEqual(pin, process.env.ADMIN_PASSWORD)) {
+    await auth.failedAttempt(accountKey);
     await auth.failedAttempt(key);
     throw auth.error('UNAUTHORIZED', 401);
   }
-  await auth.clearFailures([key]);
+  await auth.clearFailures([key, accountKey]);
   await auth.logout(req, res);
   await auth.createSession(res, 'admin');
   json(res, 200, { admin: { email: adminEmail, name: 'Garry Lewis' } });

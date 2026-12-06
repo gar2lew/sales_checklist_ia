@@ -58,7 +58,7 @@
               </div>
             </div>
           </div>
-          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.34</div>
+          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.35</div>
         </section>
 
         <section class="landing-right" aria-labelledby="landingFormTitle">
@@ -133,7 +133,7 @@
               <p>You'll be guided through the appointment process step-by-step and able to generate all required documents at the end.</p>
             </div>
             <div class="landing-footer">
-              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.34</span></p>
+              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
               <p class="landing-footer-copyright">&copy; 2025 Amplify Solutions Group. All rights reserved.</p>
               <button type="button" class="admin-login-trigger" id="adminLoginTrigger">Admin login</button>
             </div>
@@ -944,7 +944,7 @@
             <label class="check"><input id="item4" type="checkbox"><span>Clear photos of all client ID documents have been taken</span></label>
             <label class="check"><input id="item5" type="checkbox"><span>Send the completed documents and ZIP folder to Indya at receptionwa@amplifysolutionsgroup.com.au</span></label>
           </div>
-          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days and emailed to configured recipients. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.34</span></p>
+          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days and emailed to configured recipients. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
         </section>
       </main>
 
@@ -1211,7 +1211,7 @@
 
   <section class="recovery-dialog" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle" hidden>
     <div class="recovery-dialog-card"><button type="button" class="recovery-close" id="adminClose" aria-label="Close admin panel">×</button><h2 id="adminPanelTitle">Admin access</h2>
-      <form id="adminLoginForm" class="recovery-form"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" value="gar2lew@gmail.com" readonly><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn dark" type="submit">Sign in as Admin</button><p class="recovery-status" id="adminLoginStatus" role="status" aria-live="polite"></p></form>
+      <form id="adminLoginForm" class="recovery-form"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" value="gar2lew@gmail.com" readonly><label for="adminPassword">Six digit Admin PIN</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6 digits" required><button class="btn dark" type="submit">Sign in as Admin</button><p class="recovery-status" id="adminLoginStatus" role="status" aria-live="polite"></p></form>
       <div id="adminDashboard" hidden><p class="recovery-status" id="adminStatus" role="status" aria-live="polite"></p>
         <section class="recovery-admin-section"><h3>Gmail sending</h3><p id="gmailConnectionStatus">Checking connection…</p><button type="button" class="btn" id="gmailConnectButton">Connect repamplify@gmail.com</button></section>
         <section class="recovery-admin-section"><h3>Staff accounts</h3><div class="recovery-inline-form"><input id="newStaffName" type="text" maxlength="120" placeholder="Add staff name"><button type="button" class="btn" id="addStaffAccount">Add</button></div><button type="button" class="btn" id="importStaffAccounts">Import names from this device</button><div id="adminStaffList" class="recovery-list"></div></section>

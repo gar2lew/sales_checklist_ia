@@ -6,7 +6,7 @@
 
 'use strict';
   const $ = id => document.getElementById(id);
-  const APP_VERSION = '2.7.0-alpha.34';
+  const APP_VERSION = '2.7.0-alpha.35';
   function deepFreeze(value){
     if(!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
     Object.getOwnPropertyNames(value).forEach(function(key){ deepFreeze(value[key]); });
