@@ -210,6 +210,7 @@
   let lastAppointmentPackage = null;
   let lastCloudPackageId = '';
   let lastCloudEmailStatus = '';
+  let emailSending = false;
   let documentRevision = 0;
   let lastPdfRevision = -1;
   let lastPdfGeneratedAt = null;
@@ -1334,9 +1335,9 @@
   }
 
   function setPackageActionDisabled(disabled){
-    ['downloadPackage','saveCombinedPdf','savePackageZip','preparePackageEmail'].forEach(id=>{
+    ['downloadPackage','saveCombinedPdf','savePackageZip','sendPackageEmail'].forEach(id=>{
       const button=$(id);
-      if(button) button.disabled=disabled;
+      if(button) button.disabled=disabled || emailSending;
     });
   }
   function resetPackageDownloadStatus(){
@@ -1353,15 +1354,12 @@
     const panel=$('packageDownloadStatus');
     if(!panel) return;
     const fallback=kind === 'fallback';
-    const isWaiverOnly = appointmentMode === 'waiverOnly';
     panel.hidden=false;
     panel.classList.toggle('is-fallback',fallback);
     $('packageDownloadStatusTitle').textContent=fallback ? 'Separate downloads may be required' : 'Downloads started';
     $('packageDownloadStatusInstruction').textContent=fallback
       ? 'Your browser may require separate downloads. Tap Save Combined PDF and Save ZIP below.'
-      : (isWaiverOnly
-          ? 'Please tap Prepare Email and attach the Waiver & Disclosure PDF from your Downloads.'
-          : 'Please tap Prepare Email and attach the Combined PDF and Document ZIP from your Downloads.');
+      : 'Use Send Email to send the stored package from repamplify@gmail.com to the configured recipients.';
     packageDownloadStatusPackage=appointmentPackage;
   }
   function setPackageGenerationDisabled(disabled){
@@ -1392,7 +1390,7 @@
     if(ready && pdfName) pdfName.textContent=lastAppointmentPackage.filenames.combinedPdf;
     if(ready && zipName) zipName.textContent=lastAppointmentPackage.filenames.zip;
     if(notice) notice.textContent=stale ? 'Appointment details changed. Generate a new package to continue.' : '';
-    setPackageActionDisabled(!ready || packageGenerationInProgress);
+    setPackageActionDisabled(!ready || packageGenerationInProgress || emailSending);
     if(ready) packageReadyHasBeenShown=true;
   }
   function staffIdFromName(name){
@@ -6103,17 +6101,23 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       if(window.DocumentRecovery){
         let delivery;
         if(lastCloudPackageId){
-          delivery = lastCloudEmailStatus === 'sent' ? {stored:true,status:'sent'} : await window.DocumentRecovery.retryEmail(lastCloudPackageId,false);
-          delivery.packageId = lastCloudPackageId; delivery.stored = true;
+          delivery = {stored:true,status:lastCloudEmailStatus || 'ready_to_send'};
+          delivery.packageId = lastCloudPackageId;
         } else {
           const clientNames = [fieldText('clientName'),fieldText('client2Name')].filter(Boolean).join(' & ') || fieldText('waiverClient1Name') || 'Client';
           const property = fieldText('propertySaleAddress') || fieldText('clientReviewProperty') || '';
           const date = fieldText('date') || fieldText('waiverClient1Date') || '';
-          delivery = await window.DocumentRecovery.uploadAndSend({pdf:appointmentPackage.combinedPdfBlob,pdfName:appointmentPackage.filenames.combinedPdf,zip:appointmentPackage.zipBlob,zipName:appointmentPackage.filenames.zip,clientName:clientNames,property,date});
+          delivery = await window.DocumentRecovery.uploadAndStore({pdf:appointmentPackage.combinedPdfBlob,pdfName:appointmentPackage.filenames.combinedPdf,zip:appointmentPackage.zipBlob,zipName:appointmentPackage.filenames.zip,clientName:clientNames,property,date});
         }
         if(delivery.packageId) lastCloudPackageId = delivery.packageId;
         lastCloudEmailStatus = delivery.status || '';
-        deliveryMessage = delivery.stored ? (delivery.status === 'sent' ? 'PDF and ZIP stored; email sent to Indya.' : 'PDF and ZIP stored; email not sent ('+(delivery.reason || delivery.status || 'retry available')+').') : 'Package generated on this device, but was not backed up or emailed. Check your connection and retry.';
+        deliveryMessage = delivery.stored
+          ? (delivery.status === 'sent'
+            ? 'PDF and ZIP stored; email sent from repamplify@gmail.com.'
+            : delivery.status === 'ready_to_send'
+              ? 'PDF and ZIP stored securely. Select Send Email to send the package.'
+              : 'PDF and ZIP stored; email not sent ('+(delivery.reason || delivery.status || 'retry available')+').')
+          : 'Package generated on this device, but was not backed up. Connect and generate it again to store and send it.';
         status(deliveryMessage);
       } else { deliveryMessage += ' Cloud recovery is unavailable; files remain on this device.'; status(deliveryMessage); }
       toast(deliveryMessage);
@@ -6408,13 +6412,6 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     return lastAppointmentPackage;
   }
 
-  function preparedEmailHref(email){
-    const query=[];
-    if(email.cc) query.push(`cc=${encodeURIComponent(email.cc)}`);
-    query.push(`subject=${encodeURIComponent(email.subject)}`,`body=${encodeURIComponent(email.fallbackBody)}`);
-    return `mailto:${encodeURIComponent(email.to)}?${query.join('&')}`;
-  }
-
   async function downloadReadyPackage(){
     const appointmentPackage=await currentReadyPackage();
     if(!appointmentPackage) return;
@@ -6459,20 +6456,41 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     }
   }
 
-  async function prepareReadyEmail(){
+  async function sendReadyEmail(){
+    if(emailSending) return;
     const appointmentPackage=await currentReadyPackage();
     if(!appointmentPackage) return;
-    const email=appointmentMode === 'waiverOnly' ? buildWaiverOnlyEmailContent() : buildShareEmailContent();
-    if(!email){ status('Please fix the highlighted fields.'); return; }
-    const link=$('openPreparedEmail');
-    if(!link) return;
-    link.href=preparedEmailHref(email);
+    if(!lastCloudPackageId){
+      status('This package is not stored in company storage yet. Connect to the internet and generate it again before sending.');
+      return;
+    }
+    const packageId=lastCloudPackageId;
+    const resendConfirmed=lastCloudEmailStatus === 'sent';
+    if(resendConfirmed && !confirm('This package has already been emailed. Send it again?')) return;
+    emailSending=true;
+    const sendButton=$('sendPackageEmail');
+    if(sendButton) sendButton.textContent='Sending Email…';
+    setPackageActionDisabled(false);
+    status('Sending the PDF and ZIP from repamplify@gmail.com to configured recipients…');
     try{
-      link.click();
-      status('Prepared email opened.');
+      if(!window.DocumentRecovery) throw new Error('EMAIL_SERVICE_UNAVAILABLE');
+      const result=await window.DocumentRecovery.retryEmail(packageId,resendConfirmed);
+      if(lastCloudPackageId===packageId) lastCloudEmailStatus=result.status || 'failed';
+      if(result.status === 'sent'){
+        status('Email sent from repamplify@gmail.com to configured recipients with the PDF and ZIP attached.');
+        toast('Email sent.');
+      }else{
+        const reason=String(result.reason || result.status || 'send_failed').replace(/_/g,' ');
+        status('Email not sent ('+reason+'). The package remains stored; you can retry Send Email.');
+        toast('Email not sent. Package remains stored.');
+      }
     }catch(err){
-      console.error(err);
-      status('The prepared email could not be opened. Try again.');
+      status('Email not sent. The package remains stored; try Send Email again.');
+    }finally{
+      emailSending=false;
+      if(sendButton) sendButton.textContent='Send Email';
+      if(lastAppointmentPackage && packageReadyHasBeenShown) renderPackageReady('ready');
+      else setPackageActionDisabled(true);
     }
   }
 
@@ -6955,7 +6973,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   if($('downloadPackage')) $('downloadPackage').addEventListener('click',downloadReadyPackage);
   if($('saveCombinedPdf')) $('saveCombinedPdf').addEventListener('click',saveReadyPdf);
   if($('savePackageZip')) $('savePackageZip').addEventListener('click',saveReadyZip);
-  if($('preparePackageEmail')) $('preparePackageEmail').addEventListener('click',prepareReadyEmail);
+  if($('sendPackageEmail')) $('sendPackageEmail').addEventListener('click',sendReadyEmail);
   $('previewTop').addEventListener('click',()=>refreshPreview());
   $('previewPrev').addEventListener('click',()=>refreshPreview(-1));
   $('previewNext').addEventListener('click',()=>refreshPreview(1));
