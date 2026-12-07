@@ -86,12 +86,7 @@
                   <button type="button" class="btn secondary" id="configureStaffFromLanding" aria-controls="settingsOverlay">Open Global Settings</button>
                 </div>
               </div>
-              <div class="landing-field recovery-pin-fields" id="landingPinFields" hidden>
-                <label for="landingPin" id="landingPinLabel">Four digit PIN <span class="required">*</span></label>
-                <input type="password" id="landingPin" class="landing-input" inputmode="numeric" autocomplete="current-password" maxlength="4" pattern="[0-9]{4}" aria-describedby="landingAuthStatus">
-                <div id="landingPinConfirmField" hidden><label for="landingPinConfirm">Confirm your four digit PIN <span class="required">*</span></label><input type="password" id="landingPinConfirm" class="landing-input" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}"></div>
-                <p class="recovery-status" id="landingAuthStatus" role="status" aria-live="polite"></p>
-              </div>
+              <p class="recovery-status" id="landingAuthStatus" role="status" aria-live="polite"></p>
               <div class="landing-field">
                 <label>Appointment Type</label>
                 <div class="mode-cards">
@@ -1222,7 +1217,7 @@
   </section>
   <section class="recovery-dialog" id="recoveryPanel" role="dialog" aria-modal="true" aria-labelledby="recoveryPanelTitle" hidden>
     <div class="recovery-dialog-card"><button type="button" class="recovery-close" id="recoveryClose" aria-label="Close document recovery">×</button><h2 id="recoveryPanelTitle">Recover documents</h2><p class="recovery-status" id="recoveryStatus" role="status" aria-live="polite"></p><div id="staffPackageList" class="recovery-list"></div>
-      <form id="staffPinChangeForm" class="recovery-form recovery-pin-change"><h3>Change your PIN</h3><label for="currentStaffPin">Current PIN</label><input id="currentStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" required><label for="newStaffPin">New four digit PIN</label><input id="newStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><label for="confirmStaffPin">Confirm new PIN</label><input id="confirmStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><button type="submit" class="btn">Change PIN</button><p class="recovery-status" id="staffPinChangeStatus" role="status" aria-live="polite"></p></form><button type="button" class="btn" id="staffLogout">Sign out</button>
+      <button type="button" class="btn" id="staffLogout">Sign out</button>
     </div>
   </section>
 
