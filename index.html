@@ -939,7 +939,7 @@
             <label class="check"><input id="item4" type="checkbox"><span>Clear photos of all client ID documents have been taken</span></label>
             <label class="check"><input id="item5" type="checkbox"><span>Send the completed documents and ZIP folder to Indya at receptionwa@amplifysolutionsgroup.com.au</span></label>
           </div>
-          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days and emailed to configured recipients. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
+          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days. They are emailed from repamplify@gmail.com to configured recipients when Send Email is selected. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
         </section>
       </main>
 
@@ -1162,7 +1162,7 @@
       <button type="button" class="btn primary" id="downloadPackage" disabled>Download Package</button>
       <button type="button" class="btn" id="saveCombinedPdf" disabled>Save Combined PDF</button>
       <button type="button" class="btn zip-only" id="savePackageZip" disabled>Save ZIP</button>
-      <button type="button" class="btn" id="preparePackageEmail" disabled>Prepare Email</button>
+      <button type="button" class="btn" id="sendPackageEmail" disabled>Send Email</button>
     </div>
     <div class="package-download-status" id="packageDownloadStatus" role="status" aria-live="polite" aria-atomic="true" hidden>
       <strong id="packageDownloadStatusTitle"></strong>
@@ -1173,7 +1173,6 @@
 
   <section class="hidden" id="shareEmailFallback" aria-hidden="true">
     <span id="shareEmailFallbackTitle"></span>
-    <a id="openPreparedEmail" href="#" hidden tabindex="-1" aria-hidden="true"></a>
     <button type="button" id="dismissPreparedEmail" hidden disabled tabindex="-1" aria-hidden="true"></button>
   </section>
 
