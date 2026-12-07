@@ -42,14 +42,12 @@ import { upload } from '@vercel/blob/client';
   }
   function updateLandingStaffMenu() {
     if (window.AppStaffConfig?.applyCentralStaff) window.AppStaffConfig.applyCentralStaff(state.staff);
-    const fields = $('landingPinFields');
     const person = pinAccount();
     if (person) {
       $('landingStaff')?.dispatchEvent(new Event('change', { bubbles: true }));
       return;
     }
-    if (fields) fields.hidden = true;
-    setStaffStatus(state.staff.length ? '' : 'No staff accounts are set up yet. Ask Garry to import the staff names.', !state.staff.length);
+    setStaffStatus(state.staff.length ? '' : 'Staff names need Admin setup before cloud packages can be stored. Open Admin and choose Import staff names.', !state.staff.length);
   }
 
   async function loadStaff() {
@@ -84,21 +82,11 @@ import { upload } from '@vercel/blob/client';
 
   async function onStaffChange() {
     const person = pinAccount();
-    const fields = $('landingPinFields');
-    if (!person || !fields) {
-      if (fields) fields.hidden = true;
+    if (!person) {
+      setStaffStatus('This name is not linked to a cloud staff account yet. Open Admin and choose Import staff names.', true);
       return;
     }
-    fields.hidden = false;
-    const existingSession = state.session?.role === 'staff' && state.session.staff?.id === person.id;
-    $('landingPinLabel').innerHTML = person.pinSet ? 'Four digit PIN <span class="required">*</span>' : 'Create a four digit PIN <span class="required">*</span>';
-    $('landingPin').value = '';
-    $('landingPinConfirm').value = '';
-    $('landingPinConfirmField').hidden = !!person.pinSet || existingSession;
-    $('landingPin').autocomplete = person.pinSet ? 'current-password' : 'new-password';
-    $('landingPin').placeholder = existingSession ? 'Signed in' : '4 digits';
-    $('landingPin').disabled = !!existingSession;
-    setStaffStatus(existingSession ? `Signed in as ${person.displayName}.` : person.pinSet ? 'Enter your PIN to sign in.' : 'Set your PIN the first time you use this account.');
+    setStaffStatus(`Ready to start as ${person.displayName}.`);
     const value = document.querySelector('#landingStaffValue');
     if (value) value.textContent = person.displayName;
     const avatar = $('landingAvatar');
@@ -107,37 +95,15 @@ import { upload } from '@vercel/blob/client';
 
   async function authenticateSelectedStaff() {
     const person = pinAccount();
-    if (!person) { setStaffStatus('Choose an active staff account.', true); return false; }
+    if (!person) { setStaffStatus('This name is not linked to a cloud staff account yet. Open Admin and choose Import staff names.', true); return false; }
     try {
-      const session = await API.request('/api/auth/session');
-      state.session = session.authenticated ? session : null;
-      if (session.authenticated && session.role === 'staff' && session.staff?.id === person.id) return true;
-    } catch { state.session = null; }
-    const pin = String($('landingPin')?.value || '');
-    if (!/^\d{4}$/.test(pin)) { setStaffStatus('Enter exactly four digits.', true); $('landingPin')?.focus(); return false; }
-    let body;
-    if (person.pinSet) body = { staffId: person.id, pin };
-    else {
-      const confirmPin = String($('landingPinConfirm')?.value || '');
-      if (pin !== confirmPin) { setStaffStatus('The PIN entries do not match.', true); $('landingPinConfirm')?.focus(); return false; }
-      body = { staffId: person.id, newPin: pin };
-    }
-    try {
-      const result = await API.request('/api/auth/staff-login', { method: 'POST', body });
+      const result = await API.request('/api/auth/staff-start', { method: 'POST', body: { staffId: person.id } });
       state.session = { authenticated: true, role: 'staff', staff: result.staff };
       state.admin = false;
-      person.pinSet = true;
-      $('landingPin').value = '';
-      $('landingPinConfirm').value = '';
       setStaffStatus(`Signed in as ${result.staff.displayName}.`);
       return true;
-    } catch (error) {
-      const message = error.message === 'RATE_LIMITED'
-        ? 'Too many failed attempts. Try again in 15 minutes or ask Admin to reset the PIN.'
-        : error.message === 'UNAUTHORIZED'
-          ? 'The PIN is incorrect, or this account needs Admin setup.'
-          : 'Sign-in failed. Check your connection and try again.';
-      setStaffStatus(message, true);
+    } catch {
+      setStaffStatus('Could not start the staff session. Refresh the page or ask Admin to check the staff account.', true);
       return false;
     }
   }
@@ -196,13 +162,12 @@ import { upload } from '@vercel/blob/client';
     const list = $('adminStaffList');
     list.replaceChildren();
     for (const person of staff) {
-      const item = listItem(person.displayName, `${person.active ? 'Active' : 'Inactive'} · ${person.pinSet ? 'PIN set' : 'PIN setup needed'}`);
+      const item = listItem(person.displayName, person.active ? 'Active' : 'Inactive');
       const actions = document.createElement('div');
       actions.className = 'recovery-actions';
       const rename = makeButton('Rename', 'staff-rename', person.id);
-      const reset = makeButton('Reset PIN', 'staff-reset', person.id);
       const active = makeButton(person.active ? 'Deactivate' : 'Activate', 'staff-active', person.id);
-      actions.append(rename, reset, active);
+      actions.append(rename, active);
       item.append(actions);
       list.append(item);
     }
@@ -420,8 +385,7 @@ import { upload } from '@vercel/blob/client';
     closeDialog('adminPanel');
     closeDialog('recoveryPanel');
     if ($('landingStaff')) $('landingStaff').value = '';
-    if ($('landingPinFields')) $('landingPinFields').hidden = true;
-    if ($('landingPin')) $('landingPin').disabled = false;
+    setStaffStatus('');
     if (window.showLandingScreen) window.showLandingScreen();
     else {
       $('landingScreen').style.display = '';
@@ -471,7 +435,6 @@ import { upload } from '@vercel/blob/client';
     $('adminLoginForm')?.addEventListener('submit', loginAdmin);
     $('adminLogout')?.addEventListener('click', logout);
     $('staffLogout')?.addEventListener('click', logout);
-    $('staffPinChangeForm')?.addEventListener('submit', changeStaffPin);
     $('importStaffAccounts')?.addEventListener('click', importStaff);
     $('addStaffAccount')?.addEventListener('click', addStaff);
     $('addRecipient')?.addEventListener('click', addRecipient);

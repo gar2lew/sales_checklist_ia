@@ -6920,8 +6920,27 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(Boolean))],
     applyCentralStaff: accounts => {
       const selectedName = staffRecordForValue($('landingStaff')?.value)?.name || '';
+      const configured = adminSettings.staff.options;
+      const centralAccounts = Array.isArray(accounts) ? accounts : [];
+      if (centralAccounts.length) {
+        const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
+        const used = new Set();
+        const merged = centralAccounts.map(person => {
+          const local = configured.find(option => normalize(option.name) === normalize(person.displayName));
+          if (local) used.add(local);
+          return {
+            ...(local || {}),
+            id: person.id,
+            name: person.displayName,
+            email: local?.email || '',
+            office: local?.office || 'Both',
+            role: local?.role || '',
+            active: person.active !== false
+          };
+        });
+        adminSettings.staff.options = [...merged, ...configured.filter(option => !used.has(option))];
+      }
       adminSettings.staff.mode = 'select';
-      adminSettings.staff.options = (accounts || []).map(person => ({id:person.id,name:person.displayName,email:'',office:'Both',role:'',active:true}));
       saveAdminSettings();
       renderAdminSettings();
       renderConfigurableFields();
