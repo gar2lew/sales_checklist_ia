@@ -11,8 +11,18 @@ function getSql() {
 }
 
 async function query(text, values = []) {
-  const result = await getSql().query(text, values, { arrayMode: false, fullResults: true });
-  return { rows: result.rows, rowCount: result.rowCount };
+  try {
+    const result = await getSql().query(text, values, { arrayMode: false, fullResults: true });
+    return { rows: result.rows, rowCount: result.rowCount };
+  } catch (error) {
+    console.error('DATABASE_QUERY_FAILED', {
+      name: error?.name,
+      code: error?.code,
+      status: error?.status,
+      severity: error?.severity,
+    });
+    throw error;
+  }
 }
 
 module.exports = { query };
