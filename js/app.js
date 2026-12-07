@@ -6923,7 +6923,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       const configured = adminSettings.staff.options;
       const centralAccounts = Array.isArray(accounts) ? accounts : [];
       if (centralAccounts.length) {
-        const normalize = value => String(value || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-AU');
+        const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
         const used = new Set();
         const merged = centralAccounts.map(person => {
           const local = configured.find(option => normalize(option.name) === normalize(person.displayName));
