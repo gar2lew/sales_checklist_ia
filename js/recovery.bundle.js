@@ -6936,7 +6936,7 @@ ${newlined}
             $("mainApp").style.display = "none";
           }
         }
-        async function uploadAndSend({ pdf, pdfName, zip, zipName, clientName, property, date }) {
+        async function uploadAndStore({ pdf, pdfName, zip, zipName, clientName, property, date }) {
           try {
             const start = await API.request("/api/packages/start", {
               method: "POST",
@@ -6965,8 +6965,7 @@ ${newlined}
               })
             ]);
             await API.request("/api/packages/finalize", { method: "POST", body: { packageId: start.packageId, pdfUrl: pdfBlob.url, zipUrl: zipBlob.url } });
-            const sent = await sendPackage(start.packageId, false);
-            return { packageId: start.packageId, stored: true, status: sent.status, reason: sent.reason || "" };
+            return { packageId: start.packageId, stored: true, status: "ready_to_send" };
           } catch {
             return { packageId: "", stored: false, status: "not_stored", reason: "retry_required" };
           }
@@ -7015,7 +7014,7 @@ ${newlined}
         }
         bind();
         loadStaff().then(loadSession);
-        window.DocumentRecovery = { authenticateSelectedStaff, getSelectedStaffName, uploadAndSend, retryEmail, logout };
+        window.DocumentRecovery = { authenticateSelectedStaff, getSelectedStaffName, uploadAndStore, retryEmail, logout };
       })();
     }
   });
