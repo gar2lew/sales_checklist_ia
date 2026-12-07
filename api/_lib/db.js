@@ -1,6 +1,12 @@
 'use strict';
 
-const { neon } = require('@neondatabase/serverless');
+const { neon, neonConfig } = require('@neondatabase/serverless');
+
+neonConfig.fetchFunction = async (...args) => {
+  const response = await fetch(...args);
+  if (!response.ok) console.error('DATABASE_HTTP_RESPONSE', { status: response.status });
+  return response;
+};
 
 let sql;
 
