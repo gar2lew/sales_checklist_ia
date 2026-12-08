@@ -36,7 +36,7 @@ This checklist covers the ASG workspace upgrade on `polish/minimum-commercial-se
 | Native date controls | Requires manual device verification | Next Appointment Date and Contract Due Date match adjacent controls; the native picker opens and the selected date remains centred in portrait and landscape |
 | Contract Due Date TBC state | Requires manual device verification | Selecting To Be Confirmed disables the date visibly without clipping or losing its label |
 | Download Package | Requires manual device verification | One tap initiates the Combined PDF and Document ZIP; any Safari prompt is handled and both files appear in Downloads where supported |
-| Download fallback and email handover | Requires manual device verification | Downloads started guidance appears; Save Combined PDF and Save ZIP remain usable; Prepare Email opens and both files can be attached manually |
+| Download fallback and email handover | Requires manual device verification | Downloads started guidance appears; Save Combined PDF and Save ZIP remain usable; Step 2 Send Email sends the stored package from Gmail; Step 3 Download Package saves both files, with separate-save fallback under More download options |
 | Field focus and scrolling | Requires manual device verification | Previous/Next keyboard navigation and direct taps reveal the whole focused control |
 | Section expansion/collapse | Requires manual device verification | Existing optional EOI/IA detail toggles retain state and do not move focus unexpectedly |
 | PDF preview navigation | Requires manual device verification | Previous/Next changes pages once per tap without layout shift |
@@ -49,7 +49,7 @@ This checklist covers the ASG workspace upgrade on `polish/minimum-commercial-se
 | Software keyboard open with resize/pan behavior | Requires manual device verification | Active controls remain visible above the keyboard and sticky footer |
 | Gesture-navigation bottom inset | Requires manual device verification | Footer actions clear the gesture area and remain at least 44px high |
 | Sticky footer during long-form scrolling | Requires manual device verification | No content obstruction or footer flicker |
-| Download Package and email handover | Requires manual device verification | PDF and ZIP initiation, individual-save fallback, Downloads guidance, Prepare Email, and manual attachments all remain usable |
+| Download Package and email handover | Requires manual device verification | PDF and ZIP initiation, individual-save fallback, Downloads guidance, Step 2 Send Email and Step 3 Download Package remain usable, with separate-save fallback under More download options |
 | Field focus and scrolling | Requires manual device verification | Address, email, date, and text areas scroll into a stable visible position |
 | Section expansion/collapse | Requires manual device verification | Existing optional EOI/IA details expand and collapse without losing entered values |
 | PDF preview navigation | Requires manual device verification | Page count and rendered preview remain synchronised |
@@ -62,7 +62,7 @@ This checklist covers the ASG workspace upgrade on `polish/minimum-commercial-se
 | On-screen and hardware keyboard | Requires manual device verification | Focus order remains logical and focused controls are not hidden |
 | Safe-area inset and sticky footer | Requires manual device verification | Footer clears device insets and does not obscure the final card or signature controls |
 | Split-screen or reduced-width browser | Requires manual device verification | Workspace reflows without horizontal overflow or inaccessible toolbar actions |
-| Download Package and email handover | Requires manual device verification | PDF and ZIP initiation, individual saves, Prepare Email, and manual attachment work without layout obstruction |
+| Download Package and email handover | Requires manual device verification | PDF and ZIP initiation, individual saves, Step 2 Send Email and Step 3 Download Package work without layout obstruction, with separate-save fallback under More download options |
 | Section expansion/collapse | Requires manual device verification | Optional document sections retain values and visual state |
 | PDF preview navigation | Requires manual device verification | Touch targets work reliably and the preview remains legible |
 

@@ -54,11 +54,11 @@
               </div>
               <div class="benefit-item">
                 <span class="benefit-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-                <div class="benefit-text"><strong>Secure</strong><span>Your data remains on this device</span></div>
+                <div class="benefit-text"><strong>Secure</strong><span>Completed packages are stored privately</span></div>
               </div>
             </div>
           </div>
-          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.35</div>
+          <div class="landing-version" data-app-version-label>Version 2.7.0-alpha.36</div>
         </section>
 
         <section class="landing-right" aria-labelledby="landingFormTitle">
@@ -125,10 +125,10 @@
             </div>
                         <div class="landing-info-box">
               <div class="landing-info-header"><span class="landing-info-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><strong>What happens next?</strong></div>
-              <p>You'll be guided through the appointment process step-by-step and able to generate all required documents at the end.</p>
+              <p>Complete the appointment details, then follow the numbered steps to create, send, and download the finished documents.</p>
             </div>
             <div class="landing-footer">
-              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
+              <p class="landing-footer-version"><span aria-hidden="true">🔒</span> Client Appointment Checklist <span data-app-version-label>Version 2.7.0-alpha.36</span></p>
               <p class="landing-footer-copyright">&copy; 2025 Amplify Solutions Group. All rights reserved.</p>
               <button type="button" class="admin-login-trigger" id="adminLoginTrigger">Admin login</button>
             </div>
@@ -162,7 +162,7 @@
           </div>
 
           <div class="actionGroup actionGroup-output">
-            <button class="btn toolbar-btn primary" id="generateTop">Generate Appointment Package</button>
+            <button class="btn toolbar-btn primary" id="generateTop">1. Create Document Package</button>
             <button class="btn toolbar-btn ghost-dark legacy-output-action" id="downloadTop" disabled>Download PDF</button>
             <button class="btn toolbar-btn ghost-dark legacy-output-action" id="downloadPackageTop" disabled>Download Package</button>
             <button class="btn toolbar-btn ghost-dark legacy-output-action" id="shareTop" disabled>Share PDF</button>
@@ -939,7 +939,7 @@
             <label class="check"><input id="item4" type="checkbox"><span>Clear photos of all client ID documents have been taken</span></label>
             <label class="check"><input id="item5" type="checkbox"><span>Send the completed documents and ZIP folder to Indya at receptionwa@amplifysolutionsgroup.com.au</span></label>
           </div>
-          <p class="legal" style="margin-top:20px">Privacy note: completed appointment PDFs and ZIP packages are generated on this device, then uploaded to private company storage for 30 days. They are emailed from repamplify@gmail.com to configured recipients when Send Email is selected. Drafts and source photos remain on this device. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.35</span></p>
+          <p class="legal" style="margin-top:20px">Privacy note: appointment drafts and source photos stay on this device. Completed PDFs and ZIP packages are uploaded to private company storage for 30 days, then emailed from repamplify@gmail.com to configured recipients when Send Email is selected. Email recipients may keep their copies beyond 30 days. Handle client information according to company policy. | <span data-app-version-label>Version 2.7.0-alpha.36</span></p>
         </section>
       </main>
 
@@ -1159,10 +1159,15 @@
       <div class="zip-only" id="packageReadyZipRow"><dt>Document ZIP</dt><dd id="packageReadyZipName"></dd></div>
     </dl>
     <div class="package-ready-actions">
-      <button type="button" class="btn primary" id="downloadPackage" disabled>Download Package</button>
-      <button type="button" class="btn" id="saveCombinedPdf" disabled>Save Combined PDF</button>
-      <button type="button" class="btn zip-only" id="savePackageZip" disabled>Save ZIP</button>
-      <button type="button" class="btn" id="sendPackageEmail" disabled>Send Email</button>
+      <button type="button" class="btn primary" id="sendPackageEmail" disabled>2. Send Email</button>
+      <button type="button" class="btn" id="downloadPackage" disabled>3. Download Package</button>
+      <details class="package-download-options">
+        <summary>More download options</summary>
+        <div class="package-download-option-buttons">
+          <button type="button" class="btn" id="saveCombinedPdf" disabled>Save Combined PDF</button>
+          <button type="button" class="btn zip-only" id="savePackageZip" disabled>Save ZIP</button>
+        </div>
+      </details>
     </div>
     <div class="package-download-status" id="packageDownloadStatus" role="status" aria-live="polite" aria-atomic="true" hidden>
       <strong id="packageDownloadStatusTitle"></strong>
@@ -1186,8 +1191,8 @@
         <button class="btn" id="saveDraftBottom" title="Save Draft">
           <span class="btn-icon">💾</span><span class="btn-text">Save Draft</span>
         </button>
-        <button class="btn dark" id="generateBottom" title="Generate Appointment Package">
-          <span class="btn-icon">⚡</span><span class="btn-text">Generate Appointment Package</span>
+        <button class="btn dark" id="generateBottom" title="1. Create Document Package">
+          <span class="btn-icon">⚡</span><span class="btn-text">1. Create Document Package</span>
         </button>
         <button class="btn legacy-output-action" id="downloadBottom" disabled title="Download PDF">
           <span class="btn-icon">📥</span><span class="btn-text">Download PDF</span>
