@@ -6583,6 +6583,7 @@ ${newlined}
             $("landingStaff")?.dispatchEvent(new Event("change", { bubbles: true }));
             return;
           }
+          if ($("landingContinue")) $("landingContinue").disabled = true;
           setStaffStatus(state.staff.length ? "" : "Staff names need Admin setup before cloud packages can be stored. Open Admin and choose Import staff names.", !state.staff.length);
         }
         async function loadStaff() {
@@ -6615,6 +6616,7 @@ ${newlined}
         }
         async function onStaffChange() {
           const person = pinAccount();
+          if ($("landingContinue")) $("landingContinue").disabled = !person;
           if (!person) {
             setStaffStatus("This name is not linked to a cloud staff account yet. Open Admin and choose Import staff names.", true);
             return;
