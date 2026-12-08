@@ -31,13 +31,17 @@
       officeAssignments: ['Perth', 'Brisbane', 'Both'],
       options: [
         { id: 'blake-duffield', name: 'Blake Duffield', email: 'Blake@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-        { id: 'joe-villiers-dunn', name: 'Joe Villiers-Dunn', email: 'Joe@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
+        { id: 'coby-brumm', name: 'Coby Brumm', email: '', office: 'Both', role: '', active: true },
+        { id: 'garry-lewis', name: 'Garry Lewis', email: 'Garry@sjssolutionscorp.com.au', office: 'Both', role: 'Super Admin', active: true },
+        { id: 'hannah-dallon', name: 'Hannah Dallon', email: '', office: 'Both', role: '', active: true },
+        { id: 'indya-cullan', name: 'Indya Cullan', email: '', office: 'Both', role: '', active: true },
+        { id: 'jaxson-carwardine', name: 'Jaxson Carwardine', email: 'crm@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
         { id: 'josh-robinson', name: 'Josh Robinson', email: 'Josh@amplifysolutionsgroup.com.au', office: 'Both', role: 'Business Development Manager', active: true },
         { id: 'mike-enderby', name: 'Mike Enderby', email: 'Mike@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-		{ id: 'jaxson-carwardine', name: 'Jaxson Carwardine', email: 'crm@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-        { id: 'garry-lewis', name: 'Garry Lewis', email: 'Garry@sjssolutionscorp.com.au', office: 'Both', role: 'Super Admin', active: true },
-        { id: 'nat-simmich', name: 'Natalie Simmich', email: 'Natalie@sjssolutionscorp.com.au', office: 'Both', role: 'Admin', active: true },
-        { id: 'sam-roberts', name: 'Sam Roberts', email: 'Sam@amplifysolutionsgroup.com.au', office: 'Both', role: 'Owner/CEO', active: true }
+        { id: 'mitchell-mcguire', name: 'Mitchell McGuire', email: '', office: 'Both', role: '', active: true },
+        { id: 'ross-turnbull', name: 'Ross Turnbull', email: '', office: 'Both', role: '', active: true },
+        { id: 'sam-roberts', name: 'Sam Roberts', email: 'Sam@amplifysolutionsgroup.com.au', office: 'Both', role: 'Owner/CEO', active: true },
+        { id: 'stefano-clearline', name: 'Stefano Clearline', email: '', office: 'Both', role: '', active: true }
       ]
     },
     solicitors: {
@@ -225,6 +229,10 @@
   let appointmentMode = 'inPerson'; // 'inPerson' | 'zoom'
   const adminSettingsKey = 'salesAppointmentAdminSettings';
   const DEFAULT_STAFF_OPTIONS = cloneConfigurationValue(DEFAULT_APP_CONFIGURATION.staff.options);
+  const RETIRED_STAFF_NAMES = new Set(['joe villiers-dunn', 'natalie simmich']);
+  function isRetiredStaffName(value){
+    return RETIRED_STAFF_NAMES.has(String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU'));
+  }
   const defaultAdminSettings = cloneConfigurationValue({
     staff: { mode: DEFAULT_APP_CONFIGURATION.staff.mode, options: DEFAULT_STAFF_OPTIONS },
     branch: { options: DEFAULT_APP_CONFIGURATION.organisation.offices },
@@ -1423,7 +1431,7 @@
     const names = new Set();
     [...(Array.isArray(options) ? options : []), ...defaults].forEach(option => {
       const item = normalizeStaffOption(option);
-      if(!item) return;
+      if(!item || isRetiredStaffName(item.name)) return;
       const idKey = item.id.toLowerCase();
       const nameKey = item.name.toLowerCase();
       if((idKey && ids.has(idKey)) || names.has(nameKey)) return;
@@ -6931,13 +6939,14 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   }
 
   // =========================================================================
-  const initialLocalStaffNames = [...new Set(adminSettings.staff.options.map(option => option.name).filter(Boolean))];
+  const initialLocalStaffNames = [...new Set(adminSettings.staff.options.map(option => option.name).filter(name => name && !isRetiredStaffName(name)))];
   window.AppStaffConfig = {
-    getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(Boolean))],
+    getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(name => name && !isRetiredStaffName(name)))],
     applyCentralStaff: accounts => {
       const selectedName = staffRecordForValue($('landingStaff')?.value)?.name || '';
-      const configured = adminSettings.staff.options;
-      const centralAccounts = Array.isArray(accounts) ? accounts : [];
+      const configured = adminSettings.staff.options.filter(option => !isRetiredStaffName(option.name));
+      adminSettings.staff.options = configured;
+      const centralAccounts = (Array.isArray(accounts) ? accounts : []).filter(person => !isRetiredStaffName(person.displayName));
       if (centralAccounts.length) {
         const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
         const used = new Set();
