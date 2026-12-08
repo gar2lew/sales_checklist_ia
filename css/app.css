@@ -1857,7 +1857,12 @@ html,body { background-color:#f3eee5; background-image:linear-gradient(180deg,#f
 .package-ready-files > div { min-width:0; padding:12px 14px; border:1px solid #e2d9ca; border-radius:12px; background:#fffaf2; }
 .package-ready-files dt { color:#546174; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
 .package-ready-files dd { margin:5px 0 0; color:#071a33; font-size:14px; font-weight:600; overflow-wrap:anywhere; word-break:break-word; }
-.package-ready-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.package-ready-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.package-download-options { grid-column:1/-1; border:1px solid #d7c9af; border-radius:12px; background:#fffaf2; }
+.package-download-options summary { min-height:44px; display:flex; align-items:center; padding:10px 14px; color:#26364c; font-weight:700; cursor:pointer; }
+.package-download-options summary:focus-visible { outline:3px solid #1e3a5f; outline-offset:2px; }
+.package-download-options[open] summary { border-bottom:1px solid #e2d9ca; }
+.package-download-option-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:10px; }
 .package-ready-actions .btn { min-height:44px; width:100%; justify-content:center; }
 .package-download-status { display:grid; gap:4px; margin-top:14px; padding:12px 14px; border:1px solid #d7c9af; border-radius:12px; background:#fff8e7; color:#26364c; line-height:1.45; }
 .package-download-status[hidden] { display:none; }
