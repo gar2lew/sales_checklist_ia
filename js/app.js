@@ -631,7 +631,7 @@
     var clientDetailsHeading = document.querySelector('#appointmentInfoSection h2');
     if(clientDetailsHeading) clientDetailsHeading.textContent = isWaiver ? '1. Client Details' : '1. Appointment & client information';
     /* Generate action labels */
-    var generateLabel = isWaiver ? 'Create Waiver PDF' : 'Generate Appointment Package';
+    var generateLabel = isWaiver ? '1. Create Waiver PDF' : '1. Create Document Package';
     var generateTop = $('generateTop');
     if(generateTop) generateTop.textContent = generateLabel;
     var generateBottom = $('generateBottom');
@@ -643,7 +643,7 @@
     }
     /* Ready-modal primary download label */
     var downloadPackage = $('downloadPackage');
-    if(downloadPackage) downloadPackage.textContent = isWaiver ? 'Download PDF' : 'Download Package';
+    if(downloadPackage) downloadPackage.textContent = isWaiver ? '3. Download Waiver PDF' : '3. Download Package';
     /* Client 2 optional toggle (waiver-only) */
     syncWaiverClient2Toggle();
     updateFooterDisplayName();
@@ -1358,8 +1358,8 @@
     panel.classList.toggle('is-fallback',fallback);
     $('packageDownloadStatusTitle').textContent=fallback ? 'Separate downloads may be required' : 'Downloads started';
     $('packageDownloadStatusInstruction').textContent=fallback
-      ? 'Your browser may require separate downloads. Tap Save Combined PDF and Save ZIP below.'
-      : 'Use Send Email to send the stored package from repamplify@gmail.com to the configured recipients.';
+      ? 'If the package download is blocked, open More download options and save the PDF or ZIP separately.'
+      : 'Step 2 emails the stored package from repamplify@gmail.com. Step 3 downloads a copy to this device.';
     packageDownloadStatusPackage=appointmentPackage;
   }
   function setPackageGenerationDisabled(disabled){
@@ -1386,7 +1386,7 @@
       : (appointmentMode === 'waiverOnly' ? 'Waiver & Disclosure Ready' : 'Appointment Package Ready');
     if(description) description.textContent=stale
       ? 'The appointment has changed since this package was generated.'
-      : (appointmentMode === 'waiverOnly' ? 'Your Waiver & Disclosure PDF is ready.' : 'Your combined PDF and document ZIP are ready.');
+      : (appointmentMode === 'waiverOnly' ? 'Step 1 is complete. Choose 2 to email or 3 to download the waiver PDF.' : 'Step 1 is complete. Choose 2 to email or 3 to download the PDF and ZIP.');
     if(ready && pdfName) pdfName.textContent=lastAppointmentPackage.filenames.combinedPdf;
     if(ready && zipName) zipName.textContent=lastAppointmentPackage.filenames.zip;
     if(notice) notice.textContent=stale ? 'Appointment details changed. Generate a new package to continue.' : '';
@@ -6113,9 +6113,9 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
         lastCloudEmailStatus = delivery.status || '';
         deliveryMessage = delivery.stored
           ? (delivery.status === 'sent'
-            ? 'PDF and ZIP stored; email sent from repamplify@gmail.com.'
+            ? 'Step 1 complete: package stored. Step 2 email was already sent from repamplify@gmail.com.'
             : delivery.status === 'ready_to_send'
-              ? 'PDF and ZIP stored securely. Select Send Email to send the package.'
+              ? 'Step 1 complete: package stored privately. Choose 2 to email or 3 to download the package.'
               : 'PDF and ZIP stored; email not sent ('+(delivery.reason || delivery.status || 'retry available')+').')
           : 'Package generated on this device, but was not backed up. Connect and generate it again to store and send it.';
         status(deliveryMessage);
@@ -6477,18 +6477,18 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       const result=await window.DocumentRecovery.retryEmail(packageId,resendConfirmed);
       if(lastCloudPackageId===packageId) lastCloudEmailStatus=result.status || 'failed';
       if(result.status === 'sent'){
-        status('Email sent from repamplify@gmail.com to configured recipients with the PDF and ZIP attached.');
+        status('Step 2 complete: email sent from repamplify@gmail.com to configured recipients with the PDF and ZIP attached.');
         toast('Email sent.');
       }else{
         const reason=String(result.reason || result.status || 'send_failed').replace(/_/g,' ');
-        status('Email not sent ('+reason+'). The package remains stored; you can retry Send Email.');
+        status('Step 2 not complete ('+reason+'). The package remains stored; retry 2. Send Email when ready.');
         toast('Email not sent. Package remains stored.');
       }
     }catch(err){
-      status('Email not sent. The package remains stored; try Send Email again.');
+      status('Step 2 not complete. The package remains stored; retry 2. Send Email.');
     }finally{
       emailSending=false;
-      if(sendButton) sendButton.textContent='Send Email';
+      if(sendButton) sendButton.textContent='2. Send Email';
       if(lastAppointmentPackage && packageReadyHasBeenShown) renderPackageReady('ready');
       else setPackageActionDisabled(true);
     }
