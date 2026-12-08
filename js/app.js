@@ -374,7 +374,7 @@
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0,10);
   }
-  $('date').value = formatDisplayDate(localDateISO());
+  $('date').value = localDateISO();
   if($('iaDate')) $('iaDate').value = $('date').value;
   if($('eoiDate')) $('eoiDate').value = $('date').value;
 
@@ -697,11 +697,11 @@
     fields.forEach(function(id){
       var el = $(id);
       if(!el) return;
-      if(el.type === 'checkbox') el.checked = (id === 'includeFullPhotos' || id === 'compressPhotos' || id === 'iaApplySignature1' || id === 'iaApplySignature2');
+      if(el.type === 'checkbox') el.checked = (id === 'includeFullPhotos' || id === 'compressPhotos' || id === 'iaApplySignature1' || id === 'iaApplySignature2' || ['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else el.value = id === 'iaForm' ? 'perth' : '';
     });
     renderConfigurableControl('solicitor','solicitorControl','iaSolicitor','Solicitor / Conveyancer','Name of solicitor or conveyancer',false);
-    $('date').value = formatDisplayDate(localDateISO());
+    $('date').value = localDateISO();
     if($('iaDate')) $('iaDate').value = $('date').value;
     if($('eoiDate')) $('eoiDate').value = $('date').value;
     applyPdfDefaults(true);
@@ -2141,7 +2141,7 @@
     if($('iaClientNames')) $('iaClientNames').value = mergedClientNames();
     if($('iaAddress')) $('iaAddress').value = eoiValue('eoiClient1Address','clientAddress');
     if($('iaProperty')) $('iaProperty').value = fieldText('eoiSaleAddress') || fieldText('propertySaleAddress');
-    if($('iaDate')) $('iaDate').value = formatDisplayDate($('eoiDate').value || $('date').value || localDateISO());
+    if($('iaDate')) $('iaDate').value = formatISODate($('eoiDate').value || $('date').value || localDateISO());
     if($('showIaOverrides')) {
       $('showIaOverrides').checked = true;
       updateIaOverrides();
@@ -2748,9 +2748,9 @@
     } else {
       steps = [
         { el: tlIp.querySelector('[data-tl-target="appointmentInfoSection"]'), complete: function(){ return fieldText('teamMember') && fieldText('clientName') && fieldText('date'); }, optional: false },
+        { el: tlIp.querySelector('[data-tl-target="waiverSignatureSection"]'), complete: function(){ return waiverReadiness().ready; }, optional: true, isIncluded: function(){ return waiverReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="eoiDetailsCard"]'), complete: function(){ return eoiReadiness().ready; }, optional: true, isIncluded: function(){ return eoiReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="iaDetailsCard"]'), complete: function(){ return isChecked('includeIA') && fieldText('iaForm'); }, optional: true, isIncluded: function(){ return isChecked('includeIA'); } },
-        { el: tlIp.querySelector('[data-tl-target="waiverSignatureSection"]'), complete: function(){ return waiverReadiness().ready; }, optional: true, isIncluded: function(){ return waiverReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="clientIdSection"]'), complete: function(){ var ok = hasC1Photo(); if(hasClient2()) ok = ok && hasC2Photo(); return ok; }, optional: false },
         { el: tlIp.querySelector('[data-tl-target="signaturesSection"]'), complete: function(){ var ok = hasSignature; if(hasClient2()) ok = ok && hasSignature2; return ok; }, optional: false },
         { el: tlIp.querySelector('[data-tl-target="checklistCard"]'), complete: function(){ return isChecked('item1') || isChecked('item2') || isChecked('item3') || isChecked('item4'); }, optional: false },
@@ -3641,7 +3641,7 @@
     const el = $(id);
     if(!el) return;
     const iso = formatISODate(el.value);
-    if(iso) el.value = formatDisplayDate(iso);
+    if(iso) el.value = el.type === 'date' ? iso : formatDisplayDate(iso);
   }
   function updateDateDisplays(){
     dateFieldIds.forEach(normalizeDateField);
@@ -6573,10 +6573,8 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       else {
         if(id==='teamMember' || id==='eoiStaffMember'){
           setControlValue(id, data[id]);
-        } else if(id==='eoiNextApptDate'){
+        } else if(dateFieldIds.includes(id) || id==='eoiNextApptDate'){
           el.value = formatISODate(data[id]) || '';
-        } else if(id==='date' || id==='iaDate' || id==='eoiDate'){
-          el.value = formatDisplayDate(data[id]);
         } else {
           el.value = data[id];
         }
@@ -6893,7 +6891,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     fields.forEach(function(id){
       var el = $(id);
       if(!el) return;
-      if(el.type==='checkbox') el.checked = (id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2');
+      if(el.type==='checkbox') el.checked = (id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2'||['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else { if(id==='iaForm') el.value='perth'; else el.value=''; }
     });
     photos.length = 4;
@@ -6911,14 +6909,14 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     fields.forEach(id=>{
       const el=$(id);
       if(!el)return;
-      if(el.type==='checkbox') el.checked=(id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2');
+      if(el.type==='checkbox') el.checked=(id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2'||['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else {
         if(id==='iaForm') el.value='perth';
         else el.value='';
       }
     });
     renderConfigurableControl('solicitor','solicitorControl','iaSolicitor','Solicitor / Conveyancer','Name of solicitor or conveyancer',false);
-    $('date').value=formatDisplayDate(localDateISO());
+    $('date').value=localDateISO();
     if($('iaDate')) $('iaDate').value = $('date').value;
     if($('eoiDate')) $('eoiDate').value = $('date').value;
     applyPdfDefaults(true);
