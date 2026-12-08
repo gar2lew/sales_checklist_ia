@@ -267,27 +267,15 @@ After successful generation, the package-ready panel displays the exact Combined
 
 ---
 
-## 12. Downloading and Emailing
+## 12. Create, Email and Download the Package
 
-The package-ready panel provides four actions:
+After all required appointment details and checks are complete, follow the numbered actions:
 
-| Action | Result |
-|---|---|
-| Download Package | Starts both the Combined PDF and Document ZIP downloads. |
-| Save Combined PDF | Downloads the single client-ready PDF. |
-| Save ZIP | Downloads individual form PDFs and supporting documents. |
-| Prepare Email | Opens a prepared message with appointment handover details. |
+1. **Create Document Package** — generates the Combined PDF and Document ZIP and stores the completed package in private company storage for 30 days.
+2. **Send Email** — sends the stored package from repamplify@gmail.com to the configured recipients, with the files attached. You can retry if sending fails.
+3. **Download Package** — saves a copy of the Combined PDF and Document ZIP to the device.
 
-After **Download Package**, confirm this message:
-
-> **Downloads started**  
-> Please tap Prepare Email and attach the Combined PDF and Document ZIP from your Downloads.
-
-![Downloads started confirmation](../screenshots/09-downloads-started.png)
-
-The prepared email does not attach files automatically. Add both downloaded files before sending. If the native mail action does not open, use the displayed fallback details to create the message manually.
-
----
+Downloading is optional. If the browser blocks multiple downloads, open **More download options** and save the PDF and ZIP separately. For Waiver & Disclosure-only appointments, the package contains a single waiver PDF.
 
 ## 13. Reviewing Generated Documents
 
