@@ -6937,12 +6937,13 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   window.AppStaffConfig = {
     getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(name => name && !isRetiredStaffName(name)))],
     applyCentralStaff: accounts => {
-      const selectedName = staffRecordForValue($('landingStaff')?.value)?.name || '';
+      const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
+      const landingStaff = $('landingStaff');
+      const selectedName = staffRecordForValue(landingStaff?.value)?.name || landingStaff?.selectedOptions?.[0]?.textContent || '';
       const configured = adminSettings.staff.options.filter(option => !isRetiredStaffName(option.name));
       adminSettings.staff.options = configured;
       const centralAccounts = (Array.isArray(accounts) ? accounts : []).filter(person => !isRetiredStaffName(person.displayName));
       if (centralAccounts.length) {
-        const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
         const used = new Set();
         const merged = centralAccounts.map(person => {
           const local = configured.find(option => normalize(option.name) === normalize(person.displayName));
@@ -6963,7 +6964,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       saveAdminSettings();
       renderAdminSettings();
       renderConfigurableFields();
-      const selected = adminSettings.staff.options.find(person => person.name === selectedName);
+      const selected = adminSettings.staff.options.find(person => normalize(person.name) === normalize(selectedName));
       if(selected && $('landingStaff')) { $('landingStaff').value=selected.id; $('landingStaff').dispatchEvent(new Event('change',{bubbles:true})); }
     }
   };

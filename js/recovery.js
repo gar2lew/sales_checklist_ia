@@ -37,8 +37,18 @@ import { upload } from '@vercel/blob/client';
     el.classList.toggle('is-error', !!isError);
   }
   function pinAccount() {
-    const id = $('landingStaff')?.value || '';
-    return state.staff.find(item => item.id === id) || null;
+    const select = $('landingStaff');
+    const id = select?.value || '';
+    const accountById = state.staff.find(item => item.id === id);
+    if (accountById) return accountById;
+
+    // Older/local picker options can retain a slug or display name instead of
+    // the central UUID. Resolve by the visible label only when it is unique.
+    const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
+    const selectedName = normalize(select?.selectedOptions?.[0]?.textContent);
+    if (!selectedName) return null;
+    const matches = state.staff.filter(item => normalize(item.displayName) === selectedName);
+    return matches.length === 1 ? matches[0] : null;
   }
   function updateLandingStaffMenu() {
     if (window.AppStaffConfig?.applyCentralStaff) window.AppStaffConfig.applyCentralStaff(state.staff);
