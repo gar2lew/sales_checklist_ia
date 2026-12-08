@@ -81,7 +81,7 @@ s.listen(0, async () => {
   await p1.waitForTimeout(1000); await enZ(p1);
   await p1.fill('#clientName','Alice'); await p1.fill('#client2Name','Bob');
   await p1.fill('#clientPhone','0400'); await p1.fill('#clientEmail','a@b.com');
-  await p1.fill('#clientAddress','123 St'); await p1.fill('#date','15/07/2026');
+  await p1.fill('#clientAddress','123 St'); await p1.fill('#date','2026-07-15');
   await p1.selectOption('#teamMember','Sarah'); await p1.fill('#propertySaleAddress','456 Ave');
   await p1.evaluate(() => { const g = document.querySelector('input[name="firstConsultGoalType"][value="investment"]'); if (g) g.checked = true; });
   await p1.fill('#firstConsultNotes','Notes about client goals for investment.');
@@ -157,7 +157,7 @@ s.listen(0, async () => {
   chk('Generate with missing fields shows inline errors', errsAfter.invalidCount > 0 && errsAfter.errorCount > 0);
   chk('First incomplete section visible after Generate', errsAfter.firstCardVisible);
   /* Fill date field and verify its error clears */
-  await p1b.fill('#date','15/07/2026');
+  await p1b.fill('#date','2026-07-15');
   await p1b.waitForTimeout(600);
   const dateErrCleared = await p1b.evaluate(() => {
     var el = document.getElementById('date');
@@ -332,7 +332,7 @@ s.listen(0, async () => {
   const p2 = await newConfiguredPage();
   await p2.goto('http://localhost:' + port, {waitUntil:'networkidle', timeout:15000});
   await p2.waitForTimeout(1000); await enZ(p2);
-  await p2.fill('#clientName','Single'); await p2.fill('#date','01/01/2026');
+  await p2.fill('#clientName','Single'); await p2.fill('#date','2026-01-01');
   await p2.fill('#firstConsultNotes','N'); await p2.fill('#clientReviewStrategy','S');
   await p2.selectOption('#clientReviewBuilder','Metricon');
   await p2.evaluate(() => {
@@ -351,7 +351,7 @@ s.listen(0, async () => {
   await p3.fill('#client2Name','Jonathan-Peregrine Bartholomew Worthington III');
   await p3.fill('#clientAddress','123 Very Long Street Name, North-Eastern Suburbs, Perth WA 6000');
   await p3.fill('#propertySaleAddress','Lot 42, Grandiose Development Estate Phase 7, Southern River, WA 6110');
-  await p3.fill('#date','01/01/2026');
+  await p3.fill('#date','2026-01-01');
   await p3.fill('#firstConsultNotes','Long consultation notes that should wrap properly '.repeat(10));
   await p3.fill('#clientReviewStrategy','Long strategy description for testing '.repeat(15));
   await p3.fill('#clientReviewProperty','Very long recommended property address for testing wrapping behavior in fixed template areas');
@@ -494,12 +494,12 @@ s.listen(0, async () => {
   });
   chk('Clicking a timeline step scrolls to section', tlScrollVisible);
 
-  await p5.fill('#clientName','J'); await p5.fill('#date','01/01/2026');
+  await p5.fill('#clientName','J'); await p5.fill('#date','2026-01-01');
   await p5.fill('#propertySaleAddress','123'); await p5.fill('#clientAddress','456');
   await p5.evaluate(() => {
     document.getElementById('includeEOI').checked = true;
     document.getElementById('includeEOI').dispatchEvent(new Event('change', {bubbles:true}));
-    document.getElementById('eoiDate').value = '01/01/2026';
+    document.getElementById('eoiDate').value = '2026-01-01';
     document.getElementById('eoiNextApptDate').value = '2026-02-01';
   });
   await p5.waitForTimeout(300);

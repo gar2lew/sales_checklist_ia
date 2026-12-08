@@ -196,9 +196,9 @@
       </ol>
       <ol class="timeline-steps in-person-only" id="timelineInPerson" aria-label="In-person appointment steps">
         <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="appointmentInfoSection" data-tl-label="Client Details"><span class="tl-circle">1</span><span class="tl-label">Client Details</span></button></li>
-        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="eoiDetailsCard" data-tl-label="EOI"><span class="tl-circle">2</span><span class="tl-label">EOI</span></button></li>
-        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="iaDetailsCard" data-tl-label="IA"><span class="tl-circle">3</span><span class="tl-label">IA</span></button></li>
-        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="waiverSignatureSection" data-tl-label="Waiver"><span class="tl-circle">4</span><span class="tl-label">Waiver</span></button></li>
+        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="waiverSignatureSection" data-tl-label="Waiver"><span class="tl-circle">2</span><span class="tl-label">Waiver</span></button></li>
+        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="eoiDetailsCard" data-tl-label="EOI"><span class="tl-circle">3</span><span class="tl-label">EOI</span></button></li>
+        <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="iaDetailsCard" data-tl-label="IA"><span class="tl-circle">4</span><span class="tl-label">IA</span></button></li>
         <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="clientIdSection" data-tl-label="ID Docs"><span class="tl-circle">5</span><span class="tl-label">ID Docs</span></button></li>
         <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="signaturesSection" data-tl-label="Signatures"><span class="tl-circle">6</span><span class="tl-label">Signatures</span></button></li>
         <li class="timeline-step"><button type="button" class="tl-step-btn" data-tl-target="checklistCard" data-tl-label="Checklist"><span class="tl-circle">7</span><span class="tl-label">Checklist</span></button></li>
@@ -302,7 +302,7 @@
           <h2>1. Client Details</h2>
           <span class="section-summary hidden" id="sectionSummary-appointmentInfoSection"></span>
           <div class="fields three appointment-only">
-            <div><label for="date">Date <span class="required">*</span></label><input id="date" type="text" class="dateInput" inputmode="numeric" placeholder="DD/MM/YYYY" autocomplete="off" enterkeyhint="next"></div>
+            <div><label for="date">Date <span class="required">*</span></label><input id="date" type="date" autocomplete="off" enterkeyhint="next"></div>
                         <div id="teamMemberControl"><label for="teamMember">Team Member <span class="required">*</span></label><input id="teamMember" type="text" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
                         <div><label for="clientAddress">Client Current Address</label><input id="clientAddress" type="text" placeholder="Client current address" autocomplete="street-address" autocapitalize="words" enterkeyhint="next"></div>
           </div>
@@ -328,9 +328,9 @@
             </div>
           </div>
           <div class="toggleRow in-person-only" style="margin-top:20px; display:flex; gap:24px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px">
-            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeEOI"> Include EOI form</label>
-            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA"> Include IA form</label>
-            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeWaiver"> Include Waiver & Disclosure</label>
+            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeEOI" checked> Include EOI form</label>
+            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA" checked> Include IA form</label>
+            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeWaiver" checked> Include Waiver & Disclosure</label>
           </div>
         </section>
 
@@ -344,7 +344,7 @@
             <div class="fields two">
               <div class="waiver-only"><label>Client 1 Name</label><div class="readonly-display" id="waiverClient1NameDisplay">Client 1</div></div>
               <div class="in-person-only zoom-only"><label for="waiverClient1Name">Client 1 Name <span class="required">*</span></label><input id="waiverClient1Name" type="text" placeholder="Client 1 name" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></div>
-                            <div><label for="waiverClient1Date">Signing Date <span class="required">*</span></label><input id="waiverClient1Date" type="text" class="dateInput" inputmode="numeric" placeholder="DD/MM/YYYY" autocomplete="off" enterkeyhint="next"></div>
+                            <div><label for="waiverClient1Date">Signing Date <span class="required">*</span></label><input id="waiverClient1Date" type="date" autocomplete="off" enterkeyhint="next"></div>
             </div>
           </div>
           <div class="subsection waiver-client2 hidden" id="waiverClient2Block">
@@ -352,7 +352,7 @@
             <div class="fields two">
               <div class="waiver-only"><label>Client 2 Name</label><div class="readonly-display" id="waiverClient2NameDisplay">Client 2</div></div>
               <div class="in-person-only zoom-only"><label for="waiverClient2Name">Client 2 Name</label><input id="waiverClient2Name" type="text" placeholder="Client 2 name" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></div>
-                            <div><label for="waiverClient2Date">Signing Date</label><input id="waiverClient2Date" type="text" class="dateInput" inputmode="numeric" placeholder="DD/MM/YYYY" autocomplete="off" enterkeyhint="next"></div>
+                            <div><label for="waiverClient2Date">Signing Date</label><input id="waiverClient2Date" type="date" autocomplete="off" enterkeyhint="next"></div>
             </div>
           </div>
           <div class="subsection">
@@ -589,15 +589,15 @@
           <span class="section-summary hidden" id="sectionSummary-zoomOutputsSection"></span>
           <p class="hint">Select which documents to include when generating the appointment PDF and package.</p>
           <div class="toggleRow zoom-checkboxes">
-            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeStandardEOI"> Include Standard EOI</label>
-            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeLaVidaEOI"> Include La Vida EOI</label>
-            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeIA"> Include IA</label>
-            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeWaiver"> Include Waiver &amp; Disclosure</label>
+            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeStandardEOI" checked> Include Standard EOI</label>
+            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeLaVidaEOI" checked> Include La Vida EOI</label>
+            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeIA" checked> Include IA</label>
+            <label class="zoom-check-label"><input type="checkbox" id="zoomIncludeWaiver" checked> Include Waiver &amp; Disclosure</label>
           </div>
         </section>
 
         <!-- ZOOM SECTION: Package Preview ======================================== -->
-        <section class="card zoom-only" id="zoomPackagePreview" data-collapsible="true" data-default-collapsed="true">
+        <section class="card zoom-only" id="zoomPackagePreview" data-collapsible="true">
           <h2>Package Preview</h2>
           <p class="hint">Estimated document and package size based on current selections.</p>
           <div id="packagePreviewContent">
@@ -606,7 +606,7 @@
         </section>
 
         <!-- ZOOM SECTION 5: Attachments ========================================= -->
-        <section class="card zoom-only" id="zoomAttachmentsSection" data-collapsible="true" data-default-collapsed="true">
+        <section class="card zoom-only" id="zoomAttachmentsSection" data-collapsible="true">
           <h2>5. Attachments</h2>
           <p class="hint">Generated documents will appear here once available.</p>
           <div class="fields two" style="margin-top:12px">
@@ -617,8 +617,8 @@
           </div>
         </section>
 
-        <section class="card in-person-only" id="eoiDetailsCard" data-collapsible="true" data-default-collapsed="true">
-          <h2>2. Expression of Interest form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
+        <section class="card in-person-only" id="eoiDetailsCard" data-collapsible="true">
+          <h2>3. Expression of Interest form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
           <span class="section-summary hidden" id="sectionSummary-eoiDetailsCard"></span>
           <p class="hint">Include this when an Expression of Interest needs to be added to the final PDF. Client 1 details are filled from the appointment details. Use this section as the source for sale/property details.</p>
 
@@ -667,7 +667,7 @@
                 <h3>Other EOI Details</h3>
                 <div class="fields three">
                   <div><label for="eoiSaleAddress">Property Sold Address / Address of Sale</label><input id="eoiSaleAddress" type="text" placeholder="Property Sale Address" autocomplete="street-address" autocapitalize="words" enterkeyhint="next"></div>
-                                    <div><label for="eoiDate">EOI Date</label><input id="eoiDate" type="text" class="dateInput" inputmode="numeric" placeholder="DD/MM/YYYY" autocomplete="off" enterkeyhint="next"></div>
+                                    <div><label for="eoiDate">EOI Date</label><input id="eoiDate" type="date" autocomplete="off" enterkeyhint="next"></div>
                                     <div id="eoiStaffMemberControl"><label for="eoiStaffMember">Staff Member</label><input id="eoiStaffMember" type="text" placeholder="Team Member" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
                 </div>
               </div>
@@ -813,8 +813,8 @@
           </div>
         </section>
 
-        <section class="card in-person-only" id="iaDetailsCard" data-collapsible="true" data-default-collapsed="true">
-          <h2>3. Irrevocable Authority form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
+        <section class="card in-person-only" id="iaDetailsCard" data-collapsible="true">
+          <h2>4. Irrevocable Authority form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
           <span class="section-summary hidden" id="sectionSummary-iaDetailsCard"></span>
           <p class="hint">Choose Perth or Brisbane and complete the fields below. IA Property should be the EOI property sold address; Address for IA should be the client residential/contact address unless manually edited.</p>
           <div id="iaFormContent">
@@ -840,7 +840,7 @@
                           </div>
                           <div class="fields two" style="margin-top:12px">
                             <div><label for="iaProperty">Property Sold Address for IA</label><input id="iaProperty" type="text" placeholder="Property Sale Address" autocomplete="street-address" autocapitalize="words" enterkeyhint="next"></div>
-                            <div><label for="iaDate">IA Date</label><input id="iaDate" type="text" class="dateInput" inputmode="numeric" placeholder="DD/MM/YYYY" autocomplete="off" enterkeyhint="next"></div>
+                            <div><label for="iaDate">IA Date</label><input id="iaDate" type="date" autocomplete="off" enterkeyhint="next"></div>
                           </div>
                         </div>
 
@@ -863,7 +863,7 @@
         </section>
 
         <section class="card in-person-only" id="clientIdSection">
-          <h2>4. Client ID Documents</h2>
+          <h2>5. Client ID Documents</h2>
           <span class="section-summary hidden" id="sectionSummary-clientIdSection"></span>
           <p class="hint">Tap a box to take a photo or choose from the gallery. Attached images are automatically added as full-page ID/photo pages in the final PDF.</p>
           <div class="photos" id="photos"></div>
@@ -896,7 +896,7 @@
         </section>
 
         <section class="card in-person-only" id="signaturesSection">
-          <h2>5. Signatures & Notes</h2>
+          <h2>6. Signatures & Notes</h2>
           <span class="section-summary hidden" id="sectionSummary-signaturesSection"></span>
           <p class="hint">Capture final signatures and add any additional notes for this appointment.</p>
           
@@ -930,7 +930,7 @@
         </section>
 
         <section class="card in-person-only" id="checklistCard">
-          <h2>6. Pre-departure Checklist / Final Reminder</h2>
+          <h2>7. Pre-departure Checklist / Final Reminder</h2>
           <p class="hint">Verify that all required steps have been completed before generating the final PDF.</p>
           <div class="checklist">
             <label class="check"><input id="item1" type="checkbox"><span>Reservation Form is fully completed and signed by the client</span></label>

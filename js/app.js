@@ -31,13 +31,17 @@
       officeAssignments: ['Perth', 'Brisbane', 'Both'],
       options: [
         { id: 'blake-duffield', name: 'Blake Duffield', email: 'Blake@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-        { id: 'joe-villiers-dunn', name: 'Joe Villiers-Dunn', email: 'Joe@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
+        { id: 'coby-brumm', name: 'Coby Brumm', email: '', office: 'Both', role: '', active: true },
+        { id: 'garry-lewis', name: 'Garry Lewis', email: 'Garry@sjssolutionscorp.com.au', office: 'Both', role: 'Super Admin', active: true },
+        { id: 'hannah-dallon', name: 'Hannah Dallon', email: '', office: 'Both', role: '', active: true },
+        { id: 'indya-cullan', name: 'Indya Cullan', email: '', office: 'Both', role: '', active: true },
+        { id: 'jaxson-carwardine', name: 'Jaxson Carwardine', email: 'crm@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
         { id: 'josh-robinson', name: 'Josh Robinson', email: 'Josh@amplifysolutionsgroup.com.au', office: 'Both', role: 'Business Development Manager', active: true },
         { id: 'mike-enderby', name: 'Mike Enderby', email: 'Mike@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-		{ id: 'jaxson-carwardine', name: 'Jaxson Carwardine', email: 'crm@amplifysolutionsgroup.com.au', office: 'Both', role: 'SMSF & Property Liaison', active: true },
-        { id: 'garry-lewis', name: 'Garry Lewis', email: 'Garry@sjssolutionscorp.com.au', office: 'Both', role: 'Super Admin', active: true },
-        { id: 'nat-simmich', name: 'Natalie Simmich', email: 'Natalie@sjssolutionscorp.com.au', office: 'Both', role: 'Admin', active: true },
-        { id: 'sam-roberts', name: 'Sam Roberts', email: 'Sam@amplifysolutionsgroup.com.au', office: 'Both', role: 'Owner/CEO', active: true }
+        { id: 'mitchell-mcguire', name: 'Mitchell McGuire', email: '', office: 'Both', role: '', active: true },
+        { id: 'ross-turnbull', name: 'Ross Turnbull', email: '', office: 'Both', role: '', active: true },
+        { id: 'sam-roberts', name: 'Sam Roberts', email: 'Sam@amplifysolutionsgroup.com.au', office: 'Both', role: 'Owner/CEO', active: true },
+        { id: 'stefano-clearline', name: 'Stefano Clearline', email: '', office: 'Both', role: '', active: true }
       ]
     },
     solicitors: {
@@ -225,6 +229,10 @@
   let appointmentMode = 'inPerson'; // 'inPerson' | 'zoom'
   const adminSettingsKey = 'salesAppointmentAdminSettings';
   const DEFAULT_STAFF_OPTIONS = cloneConfigurationValue(DEFAULT_APP_CONFIGURATION.staff.options);
+  const RETIRED_STAFF_NAMES = new Set(['joe villiers-dunn', 'natalie simmich']);
+  function isRetiredStaffName(value){
+    return RETIRED_STAFF_NAMES.has(String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU'));
+  }
   const defaultAdminSettings = cloneConfigurationValue({
     staff: { mode: DEFAULT_APP_CONFIGURATION.staff.mode, options: DEFAULT_STAFF_OPTIONS },
     branch: { options: DEFAULT_APP_CONFIGURATION.organisation.offices },
@@ -374,7 +382,7 @@
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0,10);
   }
-  $('date').value = formatDisplayDate(localDateISO());
+  $('date').value = localDateISO();
   if($('iaDate')) $('iaDate').value = $('date').value;
   if($('eoiDate')) $('eoiDate').value = $('date').value;
 
@@ -697,11 +705,11 @@
     fields.forEach(function(id){
       var el = $(id);
       if(!el) return;
-      if(el.type === 'checkbox') el.checked = (id === 'includeFullPhotos' || id === 'compressPhotos' || id === 'iaApplySignature1' || id === 'iaApplySignature2');
+      if(el.type === 'checkbox') el.checked = (id === 'includeFullPhotos' || id === 'compressPhotos' || id === 'iaApplySignature1' || id === 'iaApplySignature2' || ['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else el.value = id === 'iaForm' ? 'perth' : '';
     });
     renderConfigurableControl('solicitor','solicitorControl','iaSolicitor','Solicitor / Conveyancer','Name of solicitor or conveyancer',false);
-    $('date').value = formatDisplayDate(localDateISO());
+    $('date').value = localDateISO();
     if($('iaDate')) $('iaDate').value = $('date').value;
     if($('eoiDate')) $('eoiDate').value = $('date').value;
     applyPdfDefaults(true);
@@ -1423,7 +1431,7 @@
     const names = new Set();
     [...(Array.isArray(options) ? options : []), ...defaults].forEach(option => {
       const item = normalizeStaffOption(option);
-      if(!item) return;
+      if(!item || isRetiredStaffName(item.name)) return;
       const idKey = item.id.toLowerCase();
       const nameKey = item.name.toLowerCase();
       if((idKey && ids.has(idKey)) || names.has(nameKey)) return;
@@ -2141,7 +2149,7 @@
     if($('iaClientNames')) $('iaClientNames').value = mergedClientNames();
     if($('iaAddress')) $('iaAddress').value = eoiValue('eoiClient1Address','clientAddress');
     if($('iaProperty')) $('iaProperty').value = fieldText('eoiSaleAddress') || fieldText('propertySaleAddress');
-    if($('iaDate')) $('iaDate').value = formatDisplayDate($('eoiDate').value || $('date').value || localDateISO());
+    if($('iaDate')) $('iaDate').value = formatISODate($('eoiDate').value || $('date').value || localDateISO());
     if($('showIaOverrides')) {
       $('showIaOverrides').checked = true;
       updateIaOverrides();
@@ -2748,9 +2756,9 @@
     } else {
       steps = [
         { el: tlIp.querySelector('[data-tl-target="appointmentInfoSection"]'), complete: function(){ return fieldText('teamMember') && fieldText('clientName') && fieldText('date'); }, optional: false },
+        { el: tlIp.querySelector('[data-tl-target="waiverSignatureSection"]'), complete: function(){ return waiverReadiness().ready; }, optional: true, isIncluded: function(){ return waiverReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="eoiDetailsCard"]'), complete: function(){ return eoiReadiness().ready; }, optional: true, isIncluded: function(){ return eoiReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="iaDetailsCard"]'), complete: function(){ return isChecked('includeIA') && fieldText('iaForm'); }, optional: true, isIncluded: function(){ return isChecked('includeIA'); } },
-        { el: tlIp.querySelector('[data-tl-target="waiverSignatureSection"]'), complete: function(){ return waiverReadiness().ready; }, optional: true, isIncluded: function(){ return waiverReadiness().included; } },
         { el: tlIp.querySelector('[data-tl-target="clientIdSection"]'), complete: function(){ var ok = hasC1Photo(); if(hasClient2()) ok = ok && hasC2Photo(); return ok; }, optional: false },
         { el: tlIp.querySelector('[data-tl-target="signaturesSection"]'), complete: function(){ var ok = hasSignature; if(hasClient2()) ok = ok && hasSignature2; return ok; }, optional: false },
         { el: tlIp.querySelector('[data-tl-target="checklistCard"]'), complete: function(){ return isChecked('item1') || isChecked('item2') || isChecked('item3') || isChecked('item4'); }, optional: false },
@@ -3641,7 +3649,7 @@
     const el = $(id);
     if(!el) return;
     const iso = formatISODate(el.value);
-    if(iso) el.value = formatDisplayDate(iso);
+    if(iso) el.value = el.type === 'date' ? iso : formatDisplayDate(iso);
   }
   function updateDateDisplays(){
     dateFieldIds.forEach(normalizeDateField);
@@ -6573,10 +6581,8 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       else {
         if(id==='teamMember' || id==='eoiStaffMember'){
           setControlValue(id, data[id]);
-        } else if(id==='eoiNextApptDate'){
+        } else if(dateFieldIds.includes(id) || id==='eoiNextApptDate'){
           el.value = formatISODate(data[id]) || '';
-        } else if(id==='date' || id==='iaDate' || id==='eoiDate'){
-          el.value = formatDisplayDate(data[id]);
         } else {
           el.value = data[id];
         }
@@ -6893,7 +6899,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     fields.forEach(function(id){
       var el = $(id);
       if(!el) return;
-      if(el.type==='checkbox') el.checked = (id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2');
+      if(el.type==='checkbox') el.checked = (id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2'||['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else { if(id==='iaForm') el.value='perth'; else el.value=''; }
     });
     photos.length = 4;
@@ -6911,14 +6917,14 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     fields.forEach(id=>{
       const el=$(id);
       if(!el)return;
-      if(el.type==='checkbox') el.checked=(id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2');
+      if(el.type==='checkbox') el.checked=(id==='includeFullPhotos'||id==='compressPhotos'||id==='iaApplySignature1'||id==='iaApplySignature2'||['includeEOI','includeIA','includeWaiver','zoomIncludeStandardEOI','zoomIncludeLaVidaEOI','zoomIncludeIA','zoomIncludeWaiver'].includes(id));
       else {
         if(id==='iaForm') el.value='perth';
         else el.value='';
       }
     });
     renderConfigurableControl('solicitor','solicitorControl','iaSolicitor','Solicitor / Conveyancer','Name of solicitor or conveyancer',false);
-    $('date').value=formatDisplayDate(localDateISO());
+    $('date').value=localDateISO();
     if($('iaDate')) $('iaDate').value = $('date').value;
     if($('eoiDate')) $('eoiDate').value = $('date').value;
     applyPdfDefaults(true);
@@ -6933,13 +6939,14 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   }
 
   // =========================================================================
-  const initialLocalStaffNames = [...new Set(adminSettings.staff.options.map(option => option.name).filter(Boolean))];
+  const initialLocalStaffNames = [...new Set(adminSettings.staff.options.map(option => option.name).filter(name => name && !isRetiredStaffName(name)))];
   window.AppStaffConfig = {
-    getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(Boolean))],
+    getConfiguredNames: () => [...new Set([...initialLocalStaffNames,...adminSettings.staff.options.map(option=>option.name)].filter(name => name && !isRetiredStaffName(name)))],
     applyCentralStaff: accounts => {
       const selectedName = staffRecordForValue($('landingStaff')?.value)?.name || '';
-      const configured = adminSettings.staff.options;
-      const centralAccounts = Array.isArray(accounts) ? accounts : [];
+      const configured = adminSettings.staff.options.filter(option => !isRetiredStaffName(option.name));
+      adminSettings.staff.options = configured;
+      const centralAccounts = (Array.isArray(accounts) ? accounts : []).filter(person => !isRetiredStaffName(person.displayName));
       if (centralAccounts.length) {
         const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-AU');
         const used = new Set();
