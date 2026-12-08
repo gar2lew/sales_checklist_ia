@@ -6633,8 +6633,9 @@ ${newlined}
             state.admin = false;
             setStaffStatus(`Signed in as ${result.staff.displayName}.`);
             return true;
-          } catch {
-            setStaffStatus("Could not start the staff session. Refresh the page or ask Admin to check the staff account.", true);
+          } catch (error) {
+            const message2 = error.message === "UNAUTHORIZED" ? "This staff account is not active. Ask Admin to check the staff account." : error.message === "INVALID_INPUT" ? "This staff account needs Admin setup before an appointment can start." : "Could not start the staff session. Check your connection and try again.";
+            setStaffStatus(message2, true);
             return false;
           }
         }

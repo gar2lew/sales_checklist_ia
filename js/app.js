@@ -7024,16 +7024,32 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   /* Landing screen event wiring */
   $('landingContinue').addEventListener('click', async function(event){
     event.preventDefault();
-    if(!window.DocumentRecovery || !(await window.DocumentRecovery.authenticateSelectedStaff())) return;
-    enterAppointment();
+    var button = $('landingContinue');
+    var status = $('landingAuthStatus');
+    button.disabled = true;
+    if(status) status.textContent = 'Starting appointment…';
+    try {
+      if(!window.DocumentRecovery){
+        if(status) status.textContent = 'Sign-in service is still loading. Please try again.';
+        return;
+      }
+      if(!(await window.DocumentRecovery.authenticateSelectedStaff())) return;
+      enterAppointment();
+    } catch {
+      if(status) status.textContent = 'Could not start the appointment. Please try again or contact Admin.';
+    } finally {
+      button.disabled = false;
+      updateLandingContinue();
+    }
   });
   if($('backToStart')) $('backToStart').addEventListener('click', backToStart);
   if($('startFreshAppointment')) $('startFreshAppointment').addEventListener('click', startFreshAppointment);
 if($('resumeDraftBtn')) $('resumeDraftBtn').addEventListener('click', resumeDraft);
   document.querySelectorAll('.mode-card').forEach(function(btn){
     btn.addEventListener('click', function(){
-      document.querySelectorAll('.mode-card').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.mode-card').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       updateContinueButtonText();
     });
   });
