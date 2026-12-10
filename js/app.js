@@ -6,6 +6,7 @@
 
 'use strict';
   const $ = id => document.getElementById(id);
+  const WAIVER_PAGE_COUNT = 6;
   function deepFreeze(value){
     if(!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
     Object.getOwnPropertyNames(value).forEach(function(key){ deepFreeze(value[key]); });
@@ -4016,7 +4017,6 @@
     return null;
   }
 
-  const WAIVER_PAGE_COUNT = 6;
 
   // Footer text to remove
   const DRAFT_FOOTER_TEXT = 'Updated draft 02/09/2026';
