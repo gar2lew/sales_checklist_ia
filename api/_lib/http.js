@@ -55,7 +55,7 @@ async function body(req, maxBytes = 64 * 1024) {
 
 function fail(res, error) {
   const status = Number(error && error.statusCode) || (error && error.message === 'DATABASE_UNAVAILABLE' ? 503 : 500);
-  const known = new Set(['METHOD_NOT_ALLOWED', 'ORIGIN_REJECTED', 'REQUEST_TOO_LARGE', 'INVALID_JSON', 'DATABASE_UNAVAILABLE', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'RATE_LIMITED', 'INVALID_INPUT', 'UPLOAD_REJECTED', 'EMAIL_NOT_CONFIGURED']);
+  const known = new Set(['METHOD_NOT_ALLOWED', 'ORIGIN_REJECTED', 'REQUEST_TOO_LARGE', 'INVALID_JSON', 'DATABASE_UNAVAILABLE', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'RATE_LIMITED', 'INVALID_INPUT', 'UPLOAD_REJECTED', 'EMAIL_NOT_CONFIGURED', 'DRIVE_NOT_CONNECTED']);
   json(res, status, { error: known.has(error && error.message) ? error.message : 'REQUEST_FAILED' });
 }
 

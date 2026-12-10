@@ -53,7 +53,10 @@ module.exports = handler(async (req, res) => {
     await auth.audit(user.role, user.staff_id || null, 'package.email_sent', id);
     return json(res, 200, { packageId: id, status: 'sent' });
   } catch (error) {
-    const reason = error.message === 'GMAIL_NOT_CONFIGURED' ? 'gmail_not_connected' : error.message === 'STORED_FILE_UNAVAILABLE' ? 'stored_file_unavailable' : 'gmail_send_failed';
+    const reason = error.message === 'GMAIL_NOT_CONFIGURED' ? 'gmail_not_connected'
+      : error.message === 'DRIVE_NOT_CONNECTED' ? 'drive_not_connected'
+      : ['STORED_FILE_UNAVAILABLE', 'DRIVE_FILE_NOT_FOUND', 'DRIVE_REQUEST_FAILED'].includes(error.message) ? 'stored_file_unavailable'
+      : 'gmail_send_failed';
     await db.query("UPDATE document_packages SET email_status='failed',email_error_code=$2 WHERE id=$1", [id, reason]);
     await auth.audit(user.role, user.staff_id || null, 'package.email_failed', id, { reason });
     return json(res, 200, { packageId: id, status: 'failed', reason });
