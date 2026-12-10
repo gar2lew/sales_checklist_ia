@@ -1,5 +1,3 @@
-import { upload } from '@vercel/blob/client';
-
 (() => {
   'use strict';
 
@@ -147,15 +145,22 @@ import { upload } from '@vercel/blob/client';
   async function loadAdminData() {
     setAdminStatus('Loading administration data…');
     try {
-      const [staffResult, recipientResult, packagesResult, gmailResult] = await Promise.all([
+      const [staffResult, recipientResult, packagesResult, gmailResult, driveResult] = await Promise.all([
         API.request('/api/admin/staff'), API.request('/api/admin/recipients'),
-        API.request('/api/admin/packages'), API.request('/api/admin/gmail-connect?action=status')
+        API.request('/api/admin/packages'), API.request('/api/admin/gmail-connect?action=status'),
+        API.request('/api/admin/drive-connect?action=status')
       ]);
       renderStaff(staffResult.staff || []);
       renderRecipients(recipientResult.recipients || []);
       renderPackages($('adminPackageList'), packagesResult.packages || [], true);
       setText('gmailConnectionStatus', gmailResult.connected ? `Connected as ${gmailResult.email}.` : 'Gmail is not connected.');
       $('gmailConnectButton').textContent = gmailResult.connected ? 'Reconnect repamplify@gmail.com' : 'Connect repamplify@gmail.com';
+      setText('driveConnectionStatus', driveResult.connected ? `Connected as ${driveResult.email}.` : 'Google Drive is not connected.');
+      $('driveConnectButton').textContent = driveResult.connected ? 'Reconnect repamplify@gmail.com' : 'Connect repamplify@gmail.com';
+      $('driveFolderLink').hidden = !driveResult.folderUrl;
+      $('driveFolderLink').href = driveResult.folderUrl || '#';
+      $('clientUploadFolderLink').hidden = !driveResult.clientUploadFolderUrl;
+      $('clientUploadFolderLink').href = driveResult.clientUploadFolderUrl || '#';
       setAdminStatus('Admin controls are ready.');
     } catch (error) {
       setAdminStatus(error.message === 'FORBIDDEN' || error.message === 'UNAUTHORIZED' ? 'Admin session expired. Sign in again.' : 'Could not load Admin data.', true);
@@ -420,23 +425,32 @@ import { upload } from '@vercel/blob/client';
           clientLabel: clientName, propertyLabel: property, appointmentDate: date
         }
       });
-      const [pdfBlob, zipBlob] = await Promise.all([
-        upload(start.pdfPath, pdf, {
-          access: 'private', handleUploadUrl: '/api/packages/upload-token',
-          multipart: true,
-          clientPayload: JSON.stringify({ packageId: start.packageId, kind: 'pdf' })
-        }),
-        upload(start.zipPath, zip, {
-          access: 'private', handleUploadUrl: '/api/packages/upload-token',
-          multipart: true,
-          clientPayload: JSON.stringify({ packageId: start.packageId, kind: 'zip' })
-        })
+      const [pdfFile, zipFile] = await Promise.all([
+        uploadToDrive(start.pdfUploadUrl, pdf, 'application/pdf'),
+        uploadToDrive(start.zipUploadUrl, zip, 'application/zip')
       ]);
-      await API.request('/api/packages/finalize', { method: 'POST', body: { packageId: start.packageId, pdfUrl: pdfBlob.url, zipUrl: zipBlob.url } });
+      await Promise.all([
+        API.request('/api/packages/upload-complete', { method: 'POST', body: { packageId: start.packageId, kind: 'pdf', fileId: pdfFile.id } }),
+        API.request('/api/packages/upload-complete', { method: 'POST', body: { packageId: start.packageId, kind: 'zip', fileId: zipFile.id } })
+      ]);
+      await API.request('/api/packages/finalize', { method: 'POST', body: { packageId: start.packageId } });
       return { packageId: start.packageId, stored: true, status: 'ready_to_send' };
     } catch {
       return { packageId: '', stored: false, status: 'not_stored', reason: 'retry_required' };
     }
+  }
+
+  async function uploadToDrive(uploadUrl, file, mimeType) {
+    if (!uploadUrl || !uploadUrl.startsWith('https://www.googleapis.com/upload/drive/v3/')) throw new Error('DRIVE_UPLOAD_SESSION_INVALID');
+    const response = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': mimeType, 'Content-Range': `bytes 0-${file.size - 1}/${file.size}` },
+      body: file, credentials: 'omit', cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('DRIVE_UPLOAD_FAILED');
+    const stored = await response.json();
+    if (!stored.id) throw new Error('DRIVE_UPLOAD_FAILED');
+    return stored;
   }
 
   async function retryEmail(id, resendConfirmed = false, recipientIds) {
@@ -457,6 +471,7 @@ import { upload } from '@vercel/blob/client';
     $('addStaffAccount')?.addEventListener('click', addStaff);
     $('addRecipient')?.addEventListener('click', addRecipient);
     $('gmailConnectButton')?.addEventListener('click', () => window.open('/api/admin/gmail-connect?action=connect', '_blank', 'noopener'));
+    $('driveConnectButton')?.addEventListener('click', () => window.open('/api/admin/drive-connect?action=connect', '_blank', 'noopener'));
     $('adminStaffList')?.addEventListener('click', handleStaffAction);
     $('adminPackageList')?.addEventListener('click', event => handlePackageAction(event, true));
     $('staffPackageList')?.addEventListener('click', event => handlePackageAction(event, false));

@@ -1,13 +1,13 @@
 Secure document recovery deployment setup
 ==========================================
 
-This feature requires a Vercel deployment with Node.js Functions, a private Vercel Blob store, and a Neon Postgres database. It is not active in a static/local copy until these services and environment variables are configured.
+This feature requires a Vercel deployment with Node.js Functions and a Neon Postgres database. Appointment files are stored in a private Google Drive folder owned by repamplify@gmail.com. Existing packages created before the Drive migration may still reference Vercel Blob.
 
 Provisioning and migration
 --------------------------
 1. Link the correct Vercel project and configure Preview first. Do not use Production until the preview flow has been reviewed.
-2. Create a Vercel Blob store with private access and a Neon Postgres database through the linked Vercel project. Confirm billing and retention needs with the project owner before provisioning.
-3. Set DATABASE_URL from the Neon connection details in the Vercel environment. Apply db/migrations/001_document_recovery.sql once to that database using an authenticated SQL client. The migration is idempotent.
+2. Confirm the existing Neon Postgres database is available through the linked Vercel project.
+3. Set DATABASE_URL from the Neon connection details in the Vercel environment. Apply db/migrations/001_document_recovery.sql and db/migrations/002_google_drive_storage.sql once to that database using an authenticated SQL client. Both migrations are idempotent.
 4. Configure these server-only Vercel environment variables in Preview:
    - DATABASE_URL
    - SESSION_SECRET (high entropy random value)
@@ -18,8 +18,9 @@ Provisioning and migration
    - GMAIL_CLIENT_ID
    - GMAIL_CLIENT_SECRET
    - GMAIL_REDIRECT_URI (exact callback URL below)
+   - DRIVE_REDIRECT_URI (exact Drive callback URL below)
    - GMAIL_TOKEN_ENCRYPTION_KEY (base64 encoding of 32 random bytes)
-5. Vercel Blob client uploads use the project's private Blob token. Do not add public access or expose any credential in browser configuration.
+5. Keep any existing private Blob configuration only for packages created before this change; new packages use Drive. If the Blob token is absent, old Blob packages are retained in recovery until manually migrated or the token is restored. Do not expose credentials in browser configuration.
 6. Deploy a Preview build. Vercel Cron invokes /api/cron/cleanup daily; its authorization must be available as CRON_SECRET in the function environment.
 
 Initial staff setup
@@ -31,19 +32,22 @@ Initial staff setup
 
 Google Gmail OAuth setup
 ------------------------
-1. In Google Cloud Console, create or select the OAuth project, enable the Gmail API, and configure the OAuth consent screen.
+1. In Google Cloud Console, select the existing OAuth project, enable the Gmail API and Google Drive API, and configure the OAuth consent screen.
 2. Create a Web application OAuth client. Add the exact Vercel callback URL as an authorized redirect URI:
    https://YOUR_APP_HOST/api/admin/gmail-connect?action=callback
+   https://YOUR_APP_HOST/api/admin/drive-connect?action=callback
 3. Enter the OAuth client ID and secret in the Vercel environment variables listed above. Set GMAIL_REDIRECT_URI to the same exact callback URL, redeploy Preview, then sign in as Admin.
 4. Select “Connect repamplify@gmail.com” and complete Google's consent as that account. The app verifies the connected identity and stores the refresh token encrypted in Postgres.
 5. Gmail requires the gmail.send scope. Google classifies it as sensitive; configure consent-screen publishing/verification as Google requires. OAuth apps left in Testing can have refresh tokens expire after seven days, so do not rely on unattended sends until the consent setup is appropriate for ongoing use.
-6. If consent is revoked or sending stops, reconnect the sender from the Admin panel. Stored packages remain available for recovery.
+6. In Admin, select “Connect repamplify@gmail.com” under Google Drive storage and approve the `drive.file` scope. The app creates a private “Sales Checklist Documents” folder with separate “Appointment Packages” and “Client Documents” folders, and stores Drive authorization separately from Gmail.
+7. For the scanner Apps Script, copy the folder ID from Admin’s “Open client document folder” link into Script Property `DRIVE_PARENT_FOLDER_ID`. This makes scanner date folders live beside appointment package folders under the same private app-owned root.
+8. If consent is revoked or sending stops, reconnect the relevant account from the Admin panel. Stored packages remain available for recovery.
 
 Operational notes
 -----------------
-- Cloud copies of the generated PDF and ZIP, plus their metadata, are deleted after 30 days by the daily cleanup task. Email mailbox copies are outside this retention and may persist longer.
+- Cloud copies of generated PDFs and ZIPs, plus their metadata, are deleted after 30 days by the daily cleanup task. Email mailbox copies are outside this retention and may persist longer.
 - Source photos and unfinished form drafts remain on the device. Only the generated PDF and document ZIP are uploaded.
 - Automatic email is limited to a combined 18 MiB of raw PDF and ZIP files to leave room for MIME encoding. Larger packages remain stored for download and show an email failure status.
 - The app needs a network connection for sign-in, upload, email, and recovery. If upload or delivery fails, use the Recovery panel to retry or download the saved package.
 - Keep ADMIN_PASSWORD, SESSION_SECRET, CRON_SECRET, OAuth credentials, DATABASE_URL, and the encryption key in Vercel's encrypted environment settings. Never commit them or place them in client-side settings.
-- Do not rely on this feature until Preview verification confirms staff isolation, Admin access, private downloads, Gmail attachments, and expiry cleanup. Production deployment and any paid provisioning require project-owner approval.
+- Do not rely on this feature until Preview verification confirms Drive uploads, staff isolation, Admin access, private downloads, Gmail attachments, and expiry cleanup. Existing Blob package references still need the prior Blob token until they expire or are migrated.

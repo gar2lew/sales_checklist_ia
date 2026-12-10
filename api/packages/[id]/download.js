@@ -2,7 +2,7 @@
 
 const db = require('../../_lib/db');
 const auth = require('../../_lib/auth');
-const { get } = require('@vercel/blob');
+const drive = require('../../_lib/drive');
 const { handler, method } = require('../../_lib/http');
 
 module.exports = handler(async (req, res) => {
@@ -23,13 +23,11 @@ module.exports = handler(async (req, res) => {
   if (!row) throw auth.error('NOT_FOUND', 404);
   const url = kind === 'pdf' ? row.pdf_path : row.zip_path;
   const filename = kind === 'pdf' ? row.pdf_name : row.zip_name;
-  const object = await get(url, { access: 'private' });
-  if (!object || object.statusCode !== 200 || !object.stream) throw auth.error('NOT_FOUND', 404);
+  const bytes = await drive.storedBytes(url);
   await auth.audit(user.role, user.staff_id || null, 'package.downloaded', id, { kind });
   res.statusCode = 200;
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Content-Type', kind === 'pdf' ? 'application/pdf' : 'application/zip');
   res.setHeader('Content-Disposition', `attachment; filename="${String(filename).replace(/["\r\n]/g, '_')}"`);
-  for await (const chunk of object.stream) res.write(Buffer.from(chunk));
-  res.end();
+  res.end(bytes);
 });

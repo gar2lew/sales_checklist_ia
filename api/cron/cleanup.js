@@ -1,7 +1,7 @@
 'use strict';
 
 const db = require('../_lib/db');
-const { del } = require('@vercel/blob');
+const drive = require('../_lib/drive');
 const { handler, json, method } = require('../_lib/http');
 
 module.exports = handler(async (req, res) => {
@@ -13,20 +13,23 @@ module.exports = handler(async (req, res) => {
     error.statusCode = 403;
     throw error;
   }
-  const expired = await db.query('SELECT id,pdf_path,zip_path FROM document_packages WHERE expires_at<=now() ORDER BY expires_at LIMIT 1000');
+  const hasBlobToken = !!process.env.BLOB_READ_WRITE_TOKEN;
+  const expired = await db.query('SELECT id,pdf_path,zip_path FROM document_packages WHERE expires_at<=now() AND ($1::boolean OR (pdf_path LIKE \'drive:%\' AND zip_path LIKE \'drive:%\')) ORDER BY expires_at LIMIT 1000', [hasBlobToken]);
   let removed = 0;
   for (const row of expired.rows) {
-    await del(row.pdf_path, { access: 'private' });
-    await del(row.zip_path, { access: 'private' });
+    await drive.deleteStoredFile(row.pdf_path);
+    await drive.deleteStoredFile(row.zip_path);
     await db.query('DELETE FROM document_packages WHERE id=$1 AND expires_at<=now()', [row.id]);
     removed++;
   }
-  const pending = await db.query('SELECT id,pdf_url,zip_url FROM pending_packages WHERE expires_at<=now() ORDER BY expires_at LIMIT 1000');
+  const pending = await db.query('SELECT id,pdf_url,zip_url,drive_pdf_file_id,drive_zip_file_id FROM pending_packages WHERE expires_at<=now() AND ($1::boolean OR (drive_pdf_file_id IS NOT NULL OR drive_zip_file_id IS NOT NULL OR (pdf_url IS NULL AND zip_url IS NULL))) ORDER BY expires_at LIMIT 1000', [hasBlobToken]);
   let pendingRemoved = 0;
   for (const row of pending.rows) {
-    // Keep the row if Blob deletion fails so the next scheduled run can retry it.
-    if (row.pdf_url) await del(row.pdf_url, { access: 'private' });
-    if (row.zip_url) await del(row.zip_url, { access: 'private' });
+    // Keep the row if a stored file deletion fails so the next scheduled run can retry it.
+    if (row.pdf_url) await drive.deleteStoredFile(row.pdf_url);
+    if (row.zip_url) await drive.deleteStoredFile(row.zip_url);
+    if (row.drive_pdf_file_id) await drive.deleteFile(row.drive_pdf_file_id);
+    if (row.drive_zip_file_id) await drive.deleteFile(row.drive_zip_file_id);
     await db.query('DELETE FROM pending_packages WHERE id=$1 AND expires_at<=now()', [row.id]);
     pendingRemoved++;
   }

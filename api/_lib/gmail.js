@@ -3,7 +3,7 @@
 const { createCipheriv, createDecipheriv, randomBytes } = require('node:crypto');
 const { OAuth2Client } = require('google-auth-library');
 const db = require('./db');
-const { get } = require('@vercel/blob');
+const drive = require('./drive');
 
 function encryptionKey() {
   const key = Buffer.from(String(process.env.GMAIL_TOKEN_ENCRYPTION_KEY || ''), 'base64');
@@ -54,14 +54,6 @@ async function getAccessToken() {
   return access.token;
 }
 
-async function blobBytes(url) {
-  const result = await get(url, { access: 'private' });
-  if (!result || result.statusCode !== 200 || !result.stream) throw new Error('STORED_FILE_UNAVAILABLE');
-  const chunks = [];
-  for await (const part of result.stream) chunks.push(Buffer.from(part));
-  return Buffer.concat(chunks);
-}
-
 function safeHeader(value) {
   return String(value || '').replace(/[\r\n\0]/g, ' ').replace(/[^\x20-\x7E]/g, '?').slice(0, 180);
 }
@@ -90,8 +82,8 @@ function makeMimeMessage({ recipients, subject, body, pdfName, zipName, pdfBytes
 }
 
 async function sendPackage(pkg, recipients, staffName) {
-  const pdfBytes = await blobBytes(pkg.pdf_path);
-  const zipBytes = await blobBytes(pkg.zip_path);
+  const pdfBytes = await drive.storedBytes(pkg.pdf_path);
+  const zipBytes = await drive.storedBytes(pkg.zip_path);
   if (pdfBytes.length + zipBytes.length > 18 * 1024 * 1024) return { sent: false, reason: 'attachments_too_large' };
   const token = await getAccessToken();
   const subject = `${safeHeader(staffName)} - Sales Appointment - ${safeHeader(pkg.client_label)} - ${safeHeader(pkg.property_label)} - ${safeHeader(pkg.appointment_date)}`;

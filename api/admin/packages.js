@@ -2,7 +2,7 @@
 
 const db = require('../_lib/db');
 const auth = require('../_lib/auth');
-const { del } = require('@vercel/blob');
+const drive = require('../_lib/drive');
 const { handler, json, method, body } = require('../_lib/http');
 
 module.exports = handler(async (req, res) => {
@@ -29,7 +29,7 @@ module.exports = handler(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw auth.error('INVALID_INPUT', 400);
     const result = await db.query('SELECT pdf_path,zip_path FROM document_packages WHERE id=$1', [id]);
     if (!result.rows[0]) throw auth.error('NOT_FOUND', 404);
-    await Promise.all([del(result.rows[0].pdf_path, { access: 'private' }), del(result.rows[0].zip_path, { access: 'private' })]);
+    await Promise.all([drive.deleteStoredFile(result.rows[0].pdf_path), drive.deleteStoredFile(result.rows[0].zip_path)]);
     await db.query('DELETE FROM document_packages WHERE id=$1', [id]);
     await auth.audit('admin', null, 'admin.package_deleted', id);
     return json(res, 200, { ok: true });
