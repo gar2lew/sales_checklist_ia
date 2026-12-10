@@ -41,8 +41,8 @@ try {
   const options = ['', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%'];
   assert.deepEqual(await page.locator('#client1FinancePercentage option').evaluateAll(items => items.map(item => item.value)), options);
   assert.deepEqual(await page.locator('#client2FinancePercentage option').evaluateAll(items => items.map(item => item.value)), options);
-  assert.equal(await page.locator('label[for="client1FinancePercentage"]').textContent(), 'Client 1 Percentage of Finance');
-  assert.equal(await page.locator('label[for="client2FinancePercentage"]').textContent(), 'Client 2 Percentage of Finance');
+  assert.equal(await page.locator('label[for="client1FinancePercentage"]').textContent(), 'Client 1 share of finance');
+  assert.equal(await page.locator('label[for="client2FinancePercentage"]').textContent(), 'Client 2 share of finance');
   assert.equal(await page.locator('#client2FinancePercentage').isVisible(), false, 'Client 2 finance is hidden while Client 2 is absent');
   assert.equal(await page.locator('#client2FinancePercentage').isDisabled(), true);
 
