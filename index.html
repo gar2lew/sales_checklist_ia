@@ -330,9 +330,10 @@
           </div>
           <div class="toggleRow in-person-only" style="margin-top:20px; display:flex; gap:24px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px">
             <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeEOI" checked> Include EOI form</label>
-            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA" checked aria-describedby="includeIAHelp"> Include IA form</label><p class="field-help" id="includeIAHelp">(EOI details are copied into the IA automatically when the package is created.)</p>
+            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA" checked aria-describedby="includeIAHelp"> Include IA form</label>
             <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeWaiver" checked> Include Waiver & Disclosure</label>
           </div>
+          <p class="field-help" id="includeIAHelp">(EOI client and property details are copied into the IA automatically when the package is created.)</p>
         </section>
 
 <!-- WAIVER & DISCLOSURE SECTION 2: Signature ============================== -->
@@ -820,7 +821,7 @@
         <section class="card in-person-only" id="iaDetailsCard" data-collapsible="true">
           <h2>4. Irrevocable Authority form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
           <span class="section-summary hidden" id="sectionSummary-iaDetailsCard"></span>
-          <p class="hint">Choose Perth or Brisbane. Client names, address and property are copied from EOI details when the package is created. Select Enter details manually to use separate IA details.</p>
+          <p class="hint">Choose Perth or Brisbane. Client names, address, property and date are copied from EOI details when the package is created. Select Enter details manually to use separate IA details.</p>
           <div id="iaFormContent">
             <div class="fields">
               <div>
