@@ -23,13 +23,24 @@ module.exports = handler(async (req, res) => {
   if (pkg.email_status === 'sending') return json(res, 409, { error: 'SEND_IN_PROGRESS' });
   if (pkg.email_status === 'sent' && input.resendConfirmed !== true) return json(res, 409, { error: 'CONFIRM_RESEND' });
 
-  const claim = await db.query("UPDATE document_packages SET email_status='sending',email_error_code=NULL WHERE id=$1 AND email_status<>'sending' RETURNING id", [id]);
-  if (!claim.rowCount) return json(res, 409, { error: 'SEND_IN_PROGRESS' });
-  const recipients = await db.query('SELECT email FROM package_recipients WHERE active=true ORDER BY email');
+  let recipients;
+  if (input.recipientIds === undefined) {
+    recipients = await db.query('SELECT id,email FROM package_recipients WHERE active=true ORDER BY email');
+  } else {
+    const ids = input.recipientIds;
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 50 || ids.some(value => !/^[0-9a-f-]{36}$/i.test(String(value))) || new Set(ids).size !== ids.length) {
+      throw auth.error('INVALID_RECIPIENTS', 400);
+    }
+    recipients = await db.query('SELECT id,email FROM package_recipients WHERE active=true AND id=ANY($1::uuid[]) ORDER BY email', [ids]);
+    if (recipients.rows.length !== ids.length) throw auth.error('INVALID_RECIPIENTS', 400);
+  }
   if (!recipients.rows.length) {
     await db.query("UPDATE document_packages SET email_status='failed',email_error_code='no_recipients' WHERE id=$1", [id]);
     return json(res, 200, { packageId: id, status: 'failed', reason: 'no_recipients' });
   }
+
+  const claim = await db.query("UPDATE document_packages SET email_status='sending',email_error_code=NULL WHERE id=$1 AND email_status<>'sending' RETURNING id", [id]);
+  if (!claim.rowCount) return json(res, 409, { error: 'SEND_IN_PROGRESS' });
   const addresses = recipients.rows.map(row => row.email);
   try {
     const sent = await gmail.sendPackage(pkg, addresses, pkg.staff_name);

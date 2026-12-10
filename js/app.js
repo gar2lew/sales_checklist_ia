@@ -215,6 +215,12 @@
   let lastCloudPackageId = '';
   let lastCloudEmailStatus = '';
   let emailSending = false;
+  let packageRecipients = [];
+  let selectedPackageRecipientIds = new Set();
+  let packageRecipientsLoaded = false;
+  let packageRecipientsLoadFailed = false;
+  let packageRecipientsLoadPromise = null;
+  let packageRecipientSelectionInitialized = false;
   let documentRevision = 0;
   let lastPdfRevision = -1;
   let lastPdfGeneratedAt = null;
@@ -352,9 +358,11 @@
     return c1 || c2 || '';
   }
   function resolvedIaField(fieldId, fallbackId){
-    // When IA overrides are enabled, use the override field; otherwise fall back.
-    const overrides = isChecked('showIaOverrides');
-    return overrides ? (fieldText(fieldId) || fieldText(fallbackId)) : fieldText(fallbackId);
+    // Manual IA overrides take priority; otherwise use the latest EOI details.
+    if(isChecked('showIaOverrides')) return fieldText(fieldId) || fieldText(fallbackId);
+    if(fieldId === 'iaAddress') return eoiValue('eoiClient1Address', fallbackId);
+    if(fieldId === 'iaProperty') return fieldText('eoiSaleAddress') || fieldText(fallbackId);
+    return fieldText(fallbackId);
   }
   function hasC1Photo(){ return !!(photos[0] && photos[0].img) || !!(photos[1] && photos[1].img); }
   function hasC2Photo(){ return !!(photos[2] && photos[2].img) || !!(photos[3] && photos[3].img); }
@@ -1341,8 +1349,68 @@
   function setPackageActionDisabled(disabled){
     ['downloadPackage','saveCombinedPdf','savePackageZip','sendPackageEmail'].forEach(id=>{
       const button=$(id);
-      if(button) button.disabled=disabled || emailSending;
+      if(!button) return;
+      button.disabled=disabled || emailSending || (id === 'sendPackageEmail' && ((!!packageRecipientsLoadPromise && !packageRecipientsLoadFailed) || (packageRecipientsLoaded && selectedPackageRecipientIds.size === 0)));
     });
+  }
+  function initializePackageRecipientSelection(){
+    selectedPackageRecipientIds = new Set(packageRecipients.map(recipient=>recipient.id));
+    packageRecipientSelectionInitialized=true;
+    renderPackageRecipientOptions();
+  }
+  function renderPackageRecipientOptions(){
+    const container=$('packageRecipientOptions');
+    if(!container) return;
+    container.replaceChildren();
+    packageRecipients.forEach((recipient,index)=>{
+      const label=document.createElement('label');
+      label.className='package-recipient-option';
+      const checkbox=document.createElement('input');
+      checkbox.type='checkbox';
+      checkbox.value=recipient.id;
+      checkbox.id='packageRecipient'+index;
+      checkbox.checked=selectedPackageRecipientIds.has(recipient.id);
+      checkbox.addEventListener('change',()=>{
+        if(checkbox.checked) selectedPackageRecipientIds.add(recipient.id);
+        else selectedPackageRecipientIds.delete(recipient.id);
+        setPackageActionDisabled(!lastAppointmentPackage || packageGenerationInProgress);
+      });
+      const email=document.createElement('span');
+      email.textContent=recipient.email;
+      label.append(checkbox,email);
+      container.append(label);
+    });
+  }
+  async function loadPackageRecipients(){
+    if(packageRecipientsLoaded) return packageRecipients;
+    if(packageRecipientsLoadPromise) return packageRecipientsLoadPromise;
+    const statusEl=$('packageRecipientStatus');
+    if(statusEl) statusEl.textContent='Loading available recipients…';
+    packageRecipientsLoadFailed=false;
+    packageRecipientsLoadPromise=(async()=>{
+      try{
+        const response=await fetch('/api/packages/recipients',{credentials:'same-origin',headers:{Accept:'application/json'}});
+        if(!response.ok) throw new Error('RECIPIENTS_UNAVAILABLE');
+        const payload=await response.json();
+        packageRecipients=(Array.isArray(payload.recipients)?payload.recipients:[]).filter(recipient=>
+          recipient && /^[0-9a-f-]{36}$/i.test(String(recipient.id||'')) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(recipient.email||''))
+        );
+        packageRecipientsLoaded=true;
+        if(!packageRecipientSelectionInitialized) initializePackageRecipientSelection();
+        else renderPackageRecipientOptions();
+        if(statusEl) statusEl.textContent=packageRecipients.length ? 'Choose one or more recipients. All active recipients are selected by default.' : 'No active email recipients are configured. Ask an administrator to add recipients.';
+        setPackageActionDisabled(!lastAppointmentPackage || packageGenerationInProgress);
+        return packageRecipients;
+      }catch(error){
+        packageRecipientsLoadFailed=true;
+        if(statusEl) statusEl.textContent='Recipients could not be loaded. Check the connection and select Send Email to retry.';
+        setPackageActionDisabled(!lastAppointmentPackage || packageGenerationInProgress);
+        throw error;
+      }finally{
+        packageRecipientsLoadPromise=null;
+      }
+    })();
+    return packageRecipientsLoadPromise;
   }
   function resetPackageDownloadStatus(){
     const panel=$('packageDownloadStatus');
@@ -1395,7 +1463,10 @@
     if(ready && zipName) zipName.textContent=lastAppointmentPackage.filenames.zip;
     if(notice) notice.textContent=stale ? 'Appointment details changed. Generate a new package to continue.' : '';
     setPackageActionDisabled(!ready || packageGenerationInProgress || emailSending);
-    if(ready) packageReadyHasBeenShown=true;
+    if(ready){
+      packageReadyHasBeenShown=true;
+      loadPackageRecipients().catch(()=>{});
+    }
   }
   function staffIdFromName(name){
     const source = String(name || '').trim().toLowerCase();
@@ -2140,18 +2211,18 @@
     if(details) details.style.display = selectedEoiTemplateValue() === 'laVidaHomes' ? 'block' : 'none';
     renderLaVidaContactControls();
   }
-  function copyEOIToIA(){
+  function copyEOIToIA(options={}){
     // Use mergedClientNames() to include both clients when Client 2 is present.
     if($('iaClientNames')) $('iaClientNames').value = mergedClientNames();
     if($('iaAddress')) $('iaAddress').value = eoiValue('eoiClient1Address','clientAddress');
     if($('iaProperty')) $('iaProperty').value = fieldText('eoiSaleAddress') || fieldText('propertySaleAddress');
     if($('iaDate')) $('iaDate').value = formatISODate($('eoiDate').value || $('date').value || localDateISO());
-    if($('showIaOverrides')) {
+    if(options.silent !== true && $('showIaOverrides')) {
       $('showIaOverrides').checked = true;
       updateIaOverrides();
     }
     clearGenerated();
-    toast('EOI details copied into IA fields.');
+    if(options.silent !== true) toast('EOI details copied into IA fields.');
   }
   renderConfigurableFields();
   renderAdminSettings();
@@ -6083,6 +6154,7 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   }
   async function generatePdfOnly(){
     if(packageGenerationInProgress) return;
+    if(appointmentMode !== 'waiverOnly' && isChecked('includeIA') && !isChecked('showIaOverrides')) copyEOIToIA({silent:true});
     /* Pre-validation gate */
     var check = structuredReadinessCheck();
     if(!check.ready){
@@ -6090,6 +6162,9 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       status('Complete ' + check.missingCount + ' required item' + (check.missingCount !== 1 ? 's' : '') + ' before generating.');
       return;
     }
+    packageRecipientSelectionInitialized=false;
+    selectedPackageRecipientIds.clear();
+    if(packageRecipientsLoaded) initializePackageRecipientSelection();
     packageGenerationInProgress=true;
     setPackageGenerationDisabled(true);
     setPackageActionDisabled(true);
@@ -6466,6 +6541,17 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
       status('This package is not stored in company storage yet. Connect to the internet and generate it again before sending.');
       return;
     }
+    try{ await loadPackageRecipients(); }
+    catch(error){
+      status('Recipients could not be loaded. Check the connection and try again.');
+      return;
+    }
+    const recipientIds=[...selectedPackageRecipientIds];
+    if(!recipientIds.length){
+      status('Choose at least one recipient before sending.');
+      return;
+    }
+    const selectedEmails=packageRecipients.filter(recipient=>selectedPackageRecipientIds.has(recipient.id)).map(recipient=>recipient.email);
     const packageId=lastCloudPackageId;
     const resendConfirmed=lastCloudEmailStatus === 'sent';
     if(resendConfirmed && !confirm('This package has already been emailed. Send it again?')) return;
@@ -6473,14 +6559,15 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     const sendButton=$('sendPackageEmail');
     if(sendButton) sendButton.textContent='Sending Email…';
     setPackageActionDisabled(false);
-    status('Sending the PDF and ZIP from repamplify@gmail.com to configured recipients…');
+    status('Sending the PDF and ZIP from repamplify@gmail.com to '+selectedEmails.join(', ')+'…');
     try{
       if(!window.DocumentRecovery) throw new Error('EMAIL_SERVICE_UNAVAILABLE');
-      const result=await window.DocumentRecovery.retryEmail(packageId,resendConfirmed);
+      const result=await window.DocumentRecovery.retryEmail(packageId,resendConfirmed,recipientIds);
       if(lastCloudPackageId===packageId) lastCloudEmailStatus=result.status || 'failed';
       if(result.status === 'sent'){
-        status('Step 2 complete: email sent from repamplify@gmail.com to configured recipients with the PDF and ZIP attached.');
+        status('Step 2 complete: email sent from repamplify@gmail.com to '+selectedEmails.join(', ')+'.');
         toast('Email sent.');
+        openPackageSentDialog();
       }else{
         const reason=String(result.reason || result.status || 'send_failed').replace(/_/g,' ');
         status('Step 2 not complete ('+reason+'). The package remains stored; retry 2. Send Email when ready.');
@@ -6496,7 +6583,20 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
     }
   }
 
-    // =========================================================================
+    function openPackageSentDialog(){
+    const dialog=$('packageSentDialog');
+    if(!dialog) return;
+    dialog.hidden=false;
+    $('downloadSentPackage')?.focus();
+  }
+  function closePackageSentDialog(){
+    const dialog=$('packageSentDialog');
+    if(!dialog) return;
+    dialog.hidden=true;
+    $('sendPackageEmail')?.focus();
+  }
+
+  // =========================================================================
   // SECTION P: DRAFT PERSISTENCE
   // =========================================================================
   function getDraft(){
@@ -6976,6 +7076,24 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   if($('saveCombinedPdf')) $('saveCombinedPdf').addEventListener('click',saveReadyPdf);
   if($('savePackageZip')) $('savePackageZip').addEventListener('click',saveReadyZip);
   if($('sendPackageEmail')) $('sendPackageEmail').addEventListener('click',sendReadyEmail);
+  if($('closePackageSentDialog')) $('closePackageSentDialog').addEventListener('click',closePackageSentDialog);
+  if($('downloadSentPackage')) $('downloadSentPackage').addEventListener('click',()=>{ closePackageSentDialog(); downloadReadyPackage(); });
+  if($('packageSentDialog')) $('packageSentDialog').addEventListener('click',event=>{ if(event.target===$('packageSentDialog')) closePackageSentDialog(); });
+  document.addEventListener('keydown',event=>{
+    const dialog=$('packageSentDialog');
+    if(!dialog || dialog.hidden) return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      closePackageSentDialog();
+    }else if(event.key==='Tab'){
+      const controls=[...dialog.querySelectorAll('button:not([disabled])')];
+      if(!controls.length) return;
+      const first=controls[0];
+      const last=controls[controls.length-1];
+      if(event.shiftKey && document.activeElement===first){ event.preventDefault(); last.focus(); }
+      else if(!event.shiftKey && document.activeElement===last){ event.preventDefault(); first.focus(); }
+    }
+  });
   $('previewTop').addEventListener('click',()=>refreshPreview());
   $('previewPrev').addEventListener('click',()=>refreshPreview(-1));
   $('previewNext').addEventListener('click',()=>refreshPreview(1));

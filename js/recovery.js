@@ -271,8 +271,10 @@ import { upload } from '@vercel/blob/client';
     setTimeout(() => { URL.revokeObjectURL(url); anchor.remove(); }, 2000);
   }
 
-  async function sendPackage(id, confirmed = false) {
-    const result = await API.request(`/api/packages/${encodeURIComponent(id)}/send`, { method: 'POST', body: { resendConfirmed: confirmed } });
+  async function sendPackage(id, confirmed = false, recipientIds) {
+    const body = { resendConfirmed: confirmed };
+    if (Array.isArray(recipientIds)) body.recipientIds = recipientIds;
+    const result = await API.request(`/api/packages/${encodeURIComponent(id)}/send`, { method: 'POST', body });
     return result;
   }
 
@@ -437,8 +439,8 @@ import { upload } from '@vercel/blob/client';
     }
   }
 
-  async function retryEmail(id, resendConfirmed = false) {
-    try { return await sendPackage(id, resendConfirmed); }
+  async function retryEmail(id, resendConfirmed = false, recipientIds) {
+    try { return await sendPackage(id, resendConfirmed, recipientIds); }
     catch (error) { return { packageId: id, status: 'failed', reason: error.message || 'send_failed' }; }
   }
 

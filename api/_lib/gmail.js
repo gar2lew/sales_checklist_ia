@@ -95,7 +95,7 @@ async function sendPackage(pkg, recipients, staffName) {
   if (pdfBytes.length + zipBytes.length > 18 * 1024 * 1024) return { sent: false, reason: 'attachments_too_large' };
   const token = await getAccessToken();
   const subject = `${safeHeader(staffName)} - Sales Appointment - ${safeHeader(pkg.client_label)} - ${safeHeader(pkg.property_label)} - ${safeHeader(pkg.appointment_date)}`;
-  const body = `Hi Indya,\n\nPlease see the attached appointment documents and folder for:\n\n${pkg.client_label}\n${pkg.property_label}\n${pkg.appointment_date}\n\nAttached are the complete appointment PDF and a ZIP folder containing the separated documents for filing and processing.\n\nRegards,\n\n${staffName}`;
+  const body = `Hi,\n\nPlease see the attached appointment documents and folder for:\n\n${pkg.client_label}\n${pkg.property_label}\n${pkg.appointment_date}\n\nAttached are the complete appointment PDF and a ZIP folder containing the separated documents for filing and processing.\n\nRegards,\n\n${staffName}`;
   const raw = makeMimeMessage({ recipients, subject, body, pdfName: pkg.pdf_name, zipName: pkg.zip_name, pdfBytes, zipBytes });
   const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
     method: 'POST',
