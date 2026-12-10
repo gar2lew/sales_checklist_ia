@@ -745,7 +745,8 @@
     applyAppointmentMode();
     $('backToStart').style.display = '';
     if($('startFreshAppointment')) $('startFreshAppointment').style.display = '';
-    status('Staff: '+staff+' | Mode: '+appointmentMode);
+    var modeLabel = appointmentMode === 'zoom' ? 'Online' : (appointmentMode === 'waiverOnly' ? 'Waiver & Disclosure' : 'In-Person');
+    status('Rep: '+staff+' | Mode: '+modeLabel);
   }
 
   function startFreshAppointment(){
