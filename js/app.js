@@ -218,6 +218,7 @@
   let packageRecipients = [];
   let selectedPackageRecipientIds = new Set();
   let packageRecipientsLoaded = false;
+  let packageRecipientsLoadFailed = false;
   let packageRecipientsLoadPromise = null;
   let packageRecipientSelectionInitialized = false;
   let documentRevision = 0;
@@ -1349,7 +1350,7 @@
     ['downloadPackage','saveCombinedPdf','savePackageZip','sendPackageEmail'].forEach(id=>{
       const button=$(id);
       if(!button) return;
-      button.disabled=disabled || emailSending || (id === 'sendPackageEmail' && (!packageRecipientsLoaded || selectedPackageRecipientIds.size === 0));
+      button.disabled=disabled || emailSending || (id === 'sendPackageEmail' && ((!!packageRecipientsLoadPromise && !packageRecipientsLoadFailed) || (packageRecipientsLoaded && selectedPackageRecipientIds.size === 0)));
     });
   }
   function initializePackageRecipientSelection(){
@@ -1385,6 +1386,7 @@
     if(packageRecipientsLoadPromise) return packageRecipientsLoadPromise;
     const statusEl=$('packageRecipientStatus');
     if(statusEl) statusEl.textContent='Loading available recipients…';
+    packageRecipientsLoadFailed=false;
     packageRecipientsLoadPromise=(async()=>{
       try{
         const response=await fetch('/api/packages/recipients',{credentials:'same-origin',headers:{Accept:'application/json'}});
@@ -1400,7 +1402,9 @@
         setPackageActionDisabled(!lastAppointmentPackage || packageGenerationInProgress);
         return packageRecipients;
       }catch(error){
-        if(statusEl) statusEl.textContent='Recipients could not be loaded. Check the connection and try sending again.';
+        packageRecipientsLoadFailed=true;
+        if(statusEl) statusEl.textContent='Recipients could not be loaded. Check the connection and select Send Email to retry.';
+        setPackageActionDisabled(!lastAppointmentPackage || packageGenerationInProgress);
         throw error;
       }finally{
         packageRecipientsLoadPromise=null;
@@ -7075,7 +7079,21 @@ function drawWhiteboardPage(pageIdx, pageNumber, totalPages, scale, loadedImg){
   if($('closePackageSentDialog')) $('closePackageSentDialog').addEventListener('click',closePackageSentDialog);
   if($('downloadSentPackage')) $('downloadSentPackage').addEventListener('click',()=>{ closePackageSentDialog(); downloadReadyPackage(); });
   if($('packageSentDialog')) $('packageSentDialog').addEventListener('click',event=>{ if(event.target===$('packageSentDialog')) closePackageSentDialog(); });
-  document.addEventListener('keydown',event=>{ if(event.key==='Escape' && $('packageSentDialog') && !$('packageSentDialog').hidden) closePackageSentDialog(); });
+  document.addEventListener('keydown',event=>{
+    const dialog=$('packageSentDialog');
+    if(!dialog || dialog.hidden) return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      closePackageSentDialog();
+    }else if(event.key==='Tab'){
+      const controls=[...dialog.querySelectorAll('button:not([disabled])')];
+      if(!controls.length) return;
+      const first=controls[0];
+      const last=controls[controls.length-1];
+      if(event.shiftKey && document.activeElement===first){ event.preventDefault(); last.focus(); }
+      else if(!event.shiftKey && document.activeElement===last){ event.preventDefault(); first.focus(); }
+    }
+  });
   $('previewTop').addEventListener('click',()=>refreshPreview());
   $('previewPrev').addEventListener('click',()=>refreshPreview(-1));
   $('previewNext').addEventListener('click',()=>refreshPreview(1));
