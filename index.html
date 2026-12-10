@@ -304,10 +304,10 @@
           <div class="fields three appointment-only">
             <div><label for="date">Date <span class="required">*</span></label><input id="date" type="date" autocomplete="off" enterkeyhint="next"></div>
                         <div id="teamMemberControl"><label for="teamMember">Team Member <span class="required">*</span></label><input id="teamMember" type="text" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
-                        <div><label for="clientAddress">Client Current Address</label><input id="clientAddress" type="text" placeholder="Client current address" autocomplete="street-address" autocapitalize="words" enterkeyhint="next"></div>
+                        <div><label for="clientAddress">Client Current Address</label><input id="clientAddress" type="text" placeholder="Client current address" autocomplete="street-address" autocapitalize="words" enterkeyhint="next" aria-describedby="clientAddressHelp"><p class="field-help" id="clientAddressHelp">(The client's current residential or contact address.)</p></div>
           </div>
           <div class="fields appointment-only" style="margin-top:12px">
-            <div><label for="propertySaleAddress">Address of Property Sale</label><input id="propertySaleAddress" type="text" placeholder="Property being sold" autocomplete="street-address" autocapitalize="words" enterkeyhint="next"></div>
+            <div><label for="propertySaleAddress">Address of Property Sale</label><input id="propertySaleAddress" type="text" placeholder="Property being sold" autocomplete="street-address" autocapitalize="words" enterkeyhint="next" aria-describedby="propertySaleAddressHelp"><p class="field-help" id="propertySaleAddressHelp">(The property address to be shown on the EOI.)</p></div>
           </div>
           
           <div class="subsection" style="margin-top:16px">
@@ -321,10 +321,11 @@
 
           <div class="subsection" style="margin-top:16px">
             <h3>Client 2 <label class="waiver-only client2-toggle-label" style="font-weight:600; font-size:13px; margin-left:12px; cursor:pointer"><input type="checkbox" id="waiverClient2Toggle"> Include Client 2</label></h3>
+            <p class="field-help" id="client2Help">(Complete these fields when a second client is part of the appointment.)</p>
             <div class="fields three" id="client2Fields">
-              <div><label for="client2Name">Name</label><input id="client2Name" type="text" placeholder="Client 2 name" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></div>
-                            <div><label for="client2Phone">Contact Number</label><input id="client2Phone" type="tel" placeholder="Client 2 phone" autocomplete="tel" inputmode="tel" spellcheck="false" enterkeyhint="next"></div>
-                            <div><label for="client2Email">Email</label><input id="client2Email" type="email" placeholder="client2@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
+              <div><label for="client2Name">Name</label><input id="client2Name" type="text" placeholder="Client 2 name" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="client2Help"></div>
+                            <div><label for="client2Phone">Contact Number</label><input id="client2Phone" type="tel" placeholder="Client 2 phone" autocomplete="tel" inputmode="tel" spellcheck="false" enterkeyhint="next" aria-describedby="client2Help"></div>
+                            <div><label for="client2Email">Email</label><input id="client2Email" type="email" placeholder="client2@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-describedby="client2Help"></div>
             </div>
           </div>
           <div class="toggleRow in-person-only" style="margin-top:20px; display:flex; gap:24px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px">
@@ -634,7 +635,8 @@
             </div>
 
             <div class="toggleRow" style="margin-bottom:12px" id="eoiOverridesToggleContainer">
-              <label><input type="checkbox" id="showEoiOverrides"> Enter details manually</label>
+              <label><input type="checkbox" id="showEoiOverrides" aria-describedby="eoiOverridesHelp"> Enter details manually</label>
+              <p class="field-help" id="eoiOverridesHelp">(Use this when client or staff details on the EOI differ from the appointment details above.)</p>
             </div>
 
             <!-- Toggleable overrides container -->
@@ -677,11 +679,12 @@
             <div class="subsection">
               <h3>Ownership</h3>
               <div class="optionGrid">
-                <label class="radioCard"><input type="radio" name="eoiOwnership" value="sole" checked> Sole Owner</label>
-                <label class="radioCard"><input type="radio" name="eoiOwnership" value="joint"> Joint Tenants 50/50</label>
-                <label class="radioCard"><input type="radio" name="eoiOwnership" value="common"> Tenants in Common</label>
+                <label class="radioCard"><input type="radio" name="eoiOwnership" value="sole" checked aria-describedby="eoiOwnershipHelp"> Sole Owner</label>
+                <label class="radioCard"><input type="radio" name="eoiOwnership" value="joint" aria-describedby="eoiOwnershipHelp"> Joint Tenants 50/50</label>
+                <label class="radioCard"><input type="radio" name="eoiOwnership" value="common" aria-describedby="eoiOwnershipHelp"> Tenants in Common</label>
               </div>
-              <div style="margin-top:12px"><label for="eoiCommonShares">Tenants in Common percentage shares</label><input id="eoiCommonShares" type="text" placeholder="Example: Client 1 60%, Client 2 40%"></div>
+              <p class="field-help" id="eoiOwnershipHelp">(Choose the ownership type confirmed by the clients. Use Tenants in Common when their shares differ.)</p>
+              <div style="margin-top:12px"><label for="eoiCommonShares">Tenants in Common percentage shares</label><input id="eoiCommonShares" type="text" placeholder="Example: Client 1 60%, Client 2 40%" aria-describedby="eoiCommonSharesHelp"><p class="field-help" id="eoiCommonSharesHelp">(Enter each client's share; the percentages should total 100%.)</p></div>
             </div>
 
             <div class="subsection">
@@ -700,12 +703,12 @@
               <div class="fields three" style="margin-top:12px">
                 <div><label for="eoiPriceLand">Land Price</label><input id="eoiPriceLand" type="text" placeholder="$"></div>
                 <div><label for="eoiPriceHouse">House Price</label><input id="eoiPriceHouse" type="text" placeholder="$"></div>
-                <div><label for="eoiPriceTotal">H/L Total</label><input id="eoiPriceTotal" type="text" placeholder="$"></div>
+                <div><label for="eoiPriceTotal">House and Land Total</label><input id="eoiPriceTotal" type="text" placeholder="$" aria-describedby="eoiPriceTotalHelp"><p class="field-help" id="eoiPriceTotalHelp">(Combined land and house price.)</p></div>
               </div>
               <div class="fields two sale-finance-grid" style="margin-top:12px">
                 <div>
-                  <label for="client1FinancePercentage">Client 1 Percentage of Finance</label>
-                  <select id="client1FinancePercentage">
+                  <label for="client1FinancePercentage">Client 1 share of finance</label>
+                  <select id="client1FinancePercentage" aria-describedby="financeSplitHelp">
                     <option value="">Select %</option>
                     <option value="10%">10%</option>
                     <option value="20%">20%</option>
@@ -719,8 +722,8 @@
                   </select>
                 </div>
                 <div id="client2FinancePercentageField">
-                  <label for="client2FinancePercentage">Client 2 Percentage of Finance</label>
-                  <select id="client2FinancePercentage">
+                  <label for="client2FinancePercentage">Client 2 share of finance</label>
+                  <select id="client2FinancePercentage" aria-describedby="financeSplitHelp">
                     <option value="">Select %</option>
                     <option value="10%">10%</option>
                     <option value="20%">20%</option>
@@ -734,6 +737,7 @@
                   </select>
                 </div>
               </div>
+              <p class="field-help" id="financeSplitHelp">(This is each client's share of the finance. It can differ from ownership; confirm the split with the clients.)</p>
               <div class="sale-schedule-grid" id="saleDetailsSchedule">
                 <div class="in-person-next-appointment" id="inPersonNextAppointmentGroup" role="group" aria-label="Next Appointment">
                   <div><label for="eoiNextApptDate">Next Appointment Date</label><input id="eoiNextApptDate" type="date" autocomplete="off"></div>
