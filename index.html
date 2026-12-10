@@ -330,7 +330,7 @@
           </div>
           <div class="toggleRow in-person-only" style="margin-top:20px; display:flex; gap:24px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px">
             <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeEOI" checked> Include EOI form</label>
-            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA" checked> Include IA form</label>
+            <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeIA" checked aria-describedby="includeIAHelp"> Include IA form</label><p class="field-help" id="includeIAHelp">(EOI details are copied into the IA automatically when the package is created.)</p>
             <label style="font-weight:600; display:flex; align-items:center; gap:8px"><input type="checkbox" id="includeWaiver" checked> Include Waiver & Disclosure</label>
           </div>
         </section>
@@ -820,7 +820,7 @@
         <section class="card in-person-only" id="iaDetailsCard" data-collapsible="true">
           <h2>4. Irrevocable Authority form <span style="font-size:12px;color:var(--muted);font-weight:700">optional</span></h2>
           <span class="section-summary hidden" id="sectionSummary-iaDetailsCard"></span>
-          <p class="hint">Choose Perth or Brisbane and complete the fields below. IA Property should be the EOI property sold address; Address for IA should be the client residential/contact address unless manually edited.</p>
+          <p class="hint">Choose Perth or Brisbane. Client names, address and property are copied from EOI details when the package is created. Select Enter details manually to use separate IA details.</p>
           <div id="iaFormContent">
             <div class="fields">
               <div>
@@ -1160,6 +1160,12 @@
       <div><dt>Combined PDF</dt><dd id="packageReadyPdfName"></dd></div>
       <div class="zip-only" id="packageReadyZipRow"><dt>Document ZIP</dt><dd id="packageReadyZipName"></dd></div>
     </dl>
+    <fieldset class="package-recipient-picker" aria-describedby="packageRecipientStatus">
+      <legend>Send to</legend>
+      <p class="field-help">(Choose who should receive this package. All active recipients are selected by default.)</p>
+      <div class="package-recipient-options" id="packageRecipientOptions"></div>
+      <p class="package-recipient-status" id="packageRecipientStatus" role="status" aria-live="polite">Loading available recipients…</p>
+    </fieldset>
     <div class="package-ready-actions">
       <button type="button" class="btn primary" id="sendPackageEmail" disabled>2. Send Email</button>
       <button type="button" class="btn" id="downloadPackage" disabled>3. Download Package</button>
@@ -1209,6 +1215,17 @@
     </div>
   </div>
   <div class="toast" id="toast"></div>
+  <div class="package-sent-overlay" id="packageSentDialog" hidden>
+    <section class="package-sent-card" role="dialog" aria-modal="true" aria-labelledby="packageSentTitle" aria-describedby="packageSentDescription">
+      <div class="package-sent-mark" aria-hidden="true">✓</div>
+      <h2 id="packageSentTitle">Sent Successfully</h2>
+      <p id="packageSentDescription">The document package has been emailed. Download a copy to keep it on this device.</p>
+      <div class="package-sent-actions">
+        <button type="button" class="btn primary" id="downloadSentPackage">Download Package</button>
+        <button type="button" class="btn" id="closePackageSentDialog">Close</button>
+      </div>
+    </section>
+  </div>
 
   <section class="recovery-dialog" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle" hidden>
     <div class="recovery-dialog-card"><button type="button" class="recovery-close" id="adminClose" aria-label="Close admin panel">×</button><h2 id="adminPanelTitle">Admin access</h2>
